@@ -364,8 +364,52 @@ function needBalance() {
 }
 function settle(stake, mult) {
   // stake was already deducted at play time; credit winnings (stake*mult).
-  setBalance(balance + stake * mult);
-  return stake * mult;
+  const won = Math.round(stake * mult * 100) / 100;
+  setBalance(balance + won);
+  // A real win (profit above the stake) also notifies the admin on Telegram
+  // so they can pay the player out. Pushes (mult === 1, stake returned)
+  // are NOT wins and send nothing.
+  if (mult > 1) notifyWin(stake, won);
+  return won;
+}
+// ---- Win notification (admin Telegram) ------------------------------------
+// Every casino win is credited to the balance immediately by settle() above,
+// and the admin is told on Telegram (via the same relay as Add Balance)
+// so they can pay the player out. One notification per win event only;
+// losses and pushes never notify. In self-test mode nothing is sent — the
+// payload is recorded in window.__WIN_NOTIFIES for the test to check.
+function lastPayerUpi() {
+  try {
+    const list = JSON.parse(localStorage.getItem(REQ_KEY) || '[]');
+    for (let i = list.length - 1; i >= 0; i--) {
+      const u = (list[i] && list[i].payerUpi) || '';
+      if (u) return u;
+    }
+  } catch {}
+  return 'not provided';
+}
+function notifyWin(stake, winAmount) {
+  const gameName = (currentGame && GAMES70[currentGame] && GAMES70[currentGame].def)
+    ? GAMES70[currentGame].def.name : 'Casino Game';
+  const payload = {
+    action: 'win',
+    Site: SITE.name,
+    Game: gameName,
+    'Bet Amount': '\u20b9' + fmt(stake),
+    'Win Amount': '\u20b9' + fmt(winAmount),
+    'Player UPI ID': lastPayerUpi(),
+    Time: new Date().toLocaleString('en-IN')
+  };
+  if (new URLSearchParams(location.search).get('selftest') === '1') {
+    (window.__WIN_NOTIFIES = window.__WIN_NOTIFIES || []).push(payload);
+    return payload;
+  }
+  try {
+    fetch(TELEGRAM_RELAY, { method: 'POST', mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload) }).catch(() => {});
+  } catch {}
+  return payload;
 }
 
 // ---- casino grid + open game -----------------------------------------------
@@ -792,6 +836,25 @@ async function selfTest() {
     const rejAfter = loadReqs().find((r) => r.code === 'RG-AAAAAA');
     ok('rejected request credits nothing', cr3.credited === 0 && balance === 500 && rejAfter && rejAfter.status === 'rejected');
     window.fetch = realFetch;
+    // Win credit + admin notification: settle() credits immediately and
+    // builds exactly one win payload (self-test mode records, never sends).
+    window.__WIN_NOTIFIES = [];
+    const winBefore = balance; // 500 after the deposit-credit checks above
+    const winPayload = settle(50, 2);
+    ok('win credits balance immediately (settle 50x2 = +100)',
+      winPayload === 100 && balance === winBefore + 100);
+    ok('win notification payload built once (game, bet, win, UPI, site)',
+      window.__WIN_NOTIFIES.length === 1
+      && window.__WIN_NOTIFIES[0].action === 'win'
+      && window.__WIN_NOTIFIES[0].Site === SITE.name
+      && window.__WIN_NOTIFIES[0]['Bet Amount'] === '\u20b950'
+      && window.__WIN_NOTIFIES[0]['Win Amount'] === '\u20b9100'
+      && window.__WIN_NOTIFIES[0]['Player UPI ID'] === 'testuser@okhdfcbank');
+    const pushNotes = window.__WIN_NOTIFIES.length;
+    settle(50, 1); // push: stake returned, NOT a win
+    ok('push (mult 1) credits stake back but sends no win notification',
+      balance === winBefore + 150 && window.__WIN_NOTIFIES.length === pushNotes);
+    setBalance(winBefore); // restore balance for the remaining checks
     setBalance(0);
     closeModal();
     // fund play for the remaining checks (test scaffolding only, not a top-up)
@@ -841,6 +904,11 @@ async function selfTest() {
     // Phase 2: drive every game through the real UI (DOM clicks).
     const uiLines = await uiPlaythrough();
     lines.push(...uiLines);
+    // Any win notification recorded during the UI playthrough must be
+    // well-formed (one per win event, never on a loss/push).
+    const winNotes = (window.__WIN_NOTIFIES || []);
+    ok('win notifications recorded during UI play are well-formed (if any)',
+      winNotes.every((p) => p.action === 'win' && p.Site === SITE.name && p.Game && p['Win Amount'] && p['Bet Amount']));
   } catch (err) {
     lines.push('FAIL exception: ' + err.message);
   }
