@@ -432,7 +432,8 @@ $('resetBtn').addEventListener('click', () => {
 
 // ---- Add Balance: UPI payment flow --------------------------------------
 // Player picks an amount, pays via UPI (QR or UPI ID), then pastes the
-// Transaction ID. The request is sent to the admin on Telegram via the Live
+// Transaction ID, their own UPI ID (the one they paid from) and the amount
+// paid. The request is sent to the admin on Telegram via the Live
 // Games relay for verification. The balance is NEVER credited here — the
 // admin credits coins only after verifying the Transaction ID.
 const UPI_ID = 'raushanhex@fam';
@@ -516,11 +517,11 @@ function renderUpiQr(amt) {
   } catch {}
   box.innerHTML = '<img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(url) + '" alt="UPI QR" width="200" height="200">';
 }
-function submitUpiRequest(amount, txnId) {
+function submitUpiRequest(amount, txnId, payerUpi, amountPaid) {
   const code = genReqCode();
   try {
     const list = loadReqs();
-    list.push({ code, amount, txnId, time: Date.now(), status: 'pending' });
+    list.push({ code, amount, txnId, payerUpi, amountPaid, time: Date.now(), status: 'pending' });
     saveReqs(list);
   } catch {}
   // Notify the admin on Telegram via the Live Games relay (fire-and-forget).
@@ -535,6 +536,8 @@ function submitUpiRequest(amount, txnId) {
         Site: SITE.name,
         Amount: '\u20b9' + amount,
         'Transaction ID': txnId,
+        'Player UPI ID': payerUpi,
+        'Amount Paid': '\u20b9' + amountPaid,
         'UPI ID': UPI_ID,
         Time: new Date().toLocaleString('en-IN')
       }) }).catch(() => {});
@@ -545,7 +548,7 @@ function openAddBalance() {
   upiAmt = 100;
   upiQrObj = null;
   openModal(`<h3>Add Balance</h3>
-  <p class="modal-note">Your balance is <b>${fmt(balance)}</b>. Choose an amount, pay via UPI, then paste the Transaction ID — the admin will verify and add coins.</p>
+  <p class="modal-note">Your balance is <b>${fmt(balance)}</b>. Choose an amount, pay via UPI, then fill Transaction ID, your UPI ID and amount paid — the admin will verify and add coins.</p>
   <div class="bet-row" id="upiChips">
     <button class="chip sel" data-upi-amt="100">\u20b9100</button>
     <button class="chip" data-upi-amt="200">\u20b9200</button>
@@ -560,9 +563,13 @@ function openAddBalance() {
   </div>
   <label class="upi-label" for="upiTxnInput">Transaction ID (UTR)</label>
   <input id="upiTxnInput" class="upi-input" type="text" placeholder="Payment ke baad wala Transaction ID / UTR" autocomplete="off">
+  <label class="upi-label" for="upiPayerInput">Your UPI ID (jis UPI se pay kiya)</label>
+  <input id="upiPayerInput" class="upi-input" type="text" placeholder="e.g. yourname@okhdfcbank" autocomplete="off">
+  <label class="upi-label" for="upiPaidInput">Amount paid (kitna pay kiya)</label>
+  <input id="upiPaidInput" class="upi-input" type="number" min="10" max="100000" placeholder="e.g. 500">
   <p id="upiMsg" class="slip-msg"></p>
   <div class="modal-actions"><button class="btn primary big" id="upiSendBtn">Send</button><button class="btn big" id="upiCheckBtn" type="button">Check Status</button></div>
-  <p class="modal-note">Payment ke baad Transaction ID daalo — admin verify karke coins add karega. Balance turant nahi badhega.</p>`);
+  <p class="modal-note">Payment ke baad Transaction ID, apni UPI ID aur kitna pay kiya — teeno daalo, admin verify karke coins add karega. Balance turant nahi badhega.</p>`);
   renderUpiQr(upiAmt);
   document.querySelectorAll('#upiChips [data-upi-amt]').forEach((b) => b.addEventListener('click', () => {
     upiAmt = +b.dataset.upiAmt;
@@ -585,12 +592,19 @@ function openAddBalance() {
   $('upiSendBtn').addEventListener('click', () => {
     const m = $('upiMsg');
     const txn = (($('upiTxnInput') || {}).value || '').trim();
+    const payerUpi = (($('upiPayerInput') || {}).value || '').trim();
+    const paidAmt = parseInt((($('upiPaidInput') || {}).value || '').trim(), 10);
     if (!upiAmt || upiAmt < 10) { if (m) m.textContent = 'Kam se kam \u20b910 ka amount set karo.'; return; }
     if (upiAmt > 100000) { if (m) m.textContent = 'Ek baar me zyada se zyada \u20b91,00,000.'; return; }
     if (!txn || txn.length < 6) { if (m) m.textContent = 'Payment ke baad wala Transaction ID daalo.'; return; }
-    const code = submitUpiRequest(upiAmt, txn);
+    if (!payerUpi || payerUpi.indexOf('@') < 1 || payerUpi.indexOf('@') === payerUpi.length - 1 || payerUpi.length < 3 || payerUpi.length > 60) { if (m) m.textContent = 'Apni UPI ID daalo — jis UPI se pay kiya (jaise yourname@okhdfcbank).'; return; }
+    if (!paidAmt || paidAmt < 10) { if (m) m.textContent = 'Kitna pay kiya, wo amount daalo (kam se kam \u20b910).'; return; }
+    if (paidAmt > 100000) { if (m) m.textContent = 'Ek baar me zyada se zyada \u20b91,00,000.'; return; }
+    const code = submitUpiRequest(upiAmt, txn, payerUpi, paidAmt);
     if (m) m.textContent = 'Request sent! Request Code: ' + code + '. Admin approve karega to coins apne aap add ho jayenge — Check Status dabao ya page wapas kholo.';
     $('upiTxnInput').value = '';
+    $('upiPayerInput').value = '';
+    $('upiPaidInput').value = '';
   });
   $('upiCheckBtn').addEventListener('click', async () => {
     const m2 = $('upiMsg');
@@ -733,21 +747,35 @@ async function selfTest() {
     const hasUpiId = ($('modalBody') || {}).textContent.includes('raushanhex@fam');
     const upiQrBox = $('upiQrBox');
     const upiQrPresent = !!(upiQrBox && upiQrBox.querySelector('canvas, img'));
-    ok('Add Balance modal has chips 100/200/500 + UPI ID + QR + txn field + Send',
-      upiChips.length === 3 && upiChipVals.join(',') === '100,200,500' && hasUpiId && upiQrPresent && !!$('upiTxnInput') && !!$('upiSendBtn'));
+    ok('Add Balance modal has chips 100/200/500 + UPI ID + QR + txn field + payer UPI + amount paid + Send',
+      upiChips.length === 3 && upiChipVals.join(',') === '100,200,500' && hasUpiId && upiQrPresent && !!$('upiTxnInput') && !!$('upiPayerInput') && !!$('upiPaidInput') && !!$('upiSendBtn'));
     const chip500 = document.querySelector('#upiChips [data-upi-amt="500"]');
     if (chip500) chip500.click();
     const qrAfter500 = ($('upiLinkText') || {}).textContent || '';
     ok('QR updates with amount (upi link has am=500)', qrAfter500.includes('am=500') && qrAfter500.includes('raushanhex@fam'));
     $('upiTxnInput').value = 'TESTTXN123456';
+    $('upiPayerInput').value = 'testuser@okhdfcbank';
+    $('upiPaidInput').value = '500';
     $('upiSendBtn').click();
     let reqs = [];
     try { reqs = JSON.parse(localStorage.getItem(REQ_KEY) || '[]'); } catch {}
     ok('Add Balance UPI request recorded, balance still 0',
-      reqs.length >= 1 && reqs[reqs.length - 1].amount === 500 && reqs[reqs.length - 1].txnId === 'TESTTXN123456' && balance === 0);
+      reqs.length >= 1 && reqs[reqs.length - 1].amount === 500 && reqs[reqs.length - 1].txnId === 'TESTTXN123456' && reqs[reqs.length - 1].payerUpi === 'testuser@okhdfcbank' && reqs[reqs.length - 1].amountPaid === 500 && balance === 0);
     const lastReq = reqs[reqs.length - 1];
     ok('request has a unique code (XX-XXXXXX)', /^[A-Z]{2}-[A-Z0-9]{6}$/.test(lastReq.code || ''));
     ok('modal shows the request code', (($('upiMsg') || {}).textContent || '').includes(lastReq.code));
+    // Invalid payer UPI ID / amount paid are rejected — no new request recorded.
+    const badBefore = loadReqs().length;
+    $('upiTxnInput').value = 'TESTTXN999999';
+    $('upiPayerInput').value = 'not-an-upi';
+    $('upiPaidInput').value = '500';
+    $('upiSendBtn').click();
+    ok('bad payer UPI ID rejected, no request recorded', loadReqs().length === badBefore && balance === 0);
+    $('upiTxnInput').value = 'TESTTXN999999';
+    $('upiPayerInput').value = 'testuser@okhdfcbank';
+    $('upiPaidInput').value = '5';
+    $('upiSendBtn').click();
+    ok('amount paid below 10 rejected, no request recorded', loadReqs().length === badBefore && balance === 0);
     // Approval -> credit path, with fetch stubbed to the status endpoint.
     const realFetch = window.fetch;
     window.fetch = async (url) => ({ ok: true, json: async () => ({ code: lastReq.code, status: 'approved', amount: 500 }) });
