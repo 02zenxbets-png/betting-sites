@@ -29,14 +29,20 @@
 
 <div class="layout">
   <aside class="sidebar">
-    <div class="side-section">Sports</div>
-    <div id="sportList" class="sport-list"></div>
     <div class="side-section">Casino Games</div>
     <div id="casinoList" class="sport-list"></div>
+    <div class="side-section">Sports</div>
+    <div id="sportList" class="sport-list"></div>
     <div class="side-note" id="sideNote">Free-play demo. No real money, no deposits, no payouts. Demo balance 1500.</div>
   </aside>
 
   <main class="content">
+    <section id="casinoSection" class="casino">
+      <h2>Our Casino <span class="panel-sub">free-play demo</span></h2>
+      <div id="casinoGrid" class="casino-grid"></div>
+      <div class="foot">Casino games are free-play demos with a 1500 demo balance. No real money, no deposits, no payouts.</div>
+    </section>
+
     <div id="highlightStrip" class="highlight-strip"></div>
     <div class="content-head">
       <h1 id="viewTitle">Live Games</h1>
@@ -52,12 +58,6 @@
         <tr><td colspan="6" class="loading">Loading live games…</td></tr>
       </tbody>
     </table>
-
-    <section id="casinoSection" class="casino">
-      <h2>Our Casino <span class="panel-sub">free-play demo</span></h2>
-      <div id="casinoGrid" class="casino-grid"></div>
-      <div class="foot">Casino games are free-play demos with a 1500 demo balance. No real money, no deposits, no payouts.</div>
-    </section>
 
     <div class="foot">Free-play demo site. Sports odds come from the Cloudbet public feed when reachable, otherwise demo fixtures are shown and labelled as demo. Bets stay OPEN here because the free feed has no results data to settle them; cancel any bet to refund its stake.</div>
   </main>

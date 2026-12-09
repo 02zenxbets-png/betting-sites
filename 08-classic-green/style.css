@@ -1,11 +1,11 @@
 /* ===== CORE THEME — subagents: change the variables below to retheme. ===== */
 :root{
-  --bg:#06231a; --bg2:#0a2e22; --panel:#0d3b2a; --panel2:#114636;
-  --text:#f7f0d8; --muted:#b9c4a8; --line:#1f5c40;
-  --accent:#d4af37; --accent-text:#1a1405;
-  --accent2:#ffd700; --danger:#e5484d; --live:#ff3b30;
-  --odd-bg:#14532d; --odd-text:#fde68a; --odd-hover:#166534;
-  --chip-bg:#0f3d2c; --radius:8px;
+  --bg:#f5f7f5; --bg2:#ffffff; --panel:#ffffff; --panel2:#eef3ee;
+  --text:#1a1a1a; --muted:#5b6b5e; --line:#dfe6df;
+  --accent:#166534; --accent-text:#ffffff;
+  --accent2:#15803d; --danger:#b91c1c; --live:#dc2626;
+  --odd-bg:#f0fdf4; --odd-text:#166534; --odd-hover:#dcfce7;
+  --chip-bg:#f1f5f1; --radius:6px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -20,10 +20,11 @@ h3{font-size:17px;margin:0 0 10px}
 .topbar{display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--bg2);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;flex-wrap:wrap}
 .logo{font-size:22px;font-weight:900;letter-spacing:1px;white-space:nowrap}
 .logo span{color:var(--accent)}
-.search{flex:1;min-width:140px;max-width:420px;padding:8px 12px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--text);outline:none}
+.search{flex:1;min-width:140px;max-width:420px;padding:8px 12px;border-radius:20px;border:1px solid var(--line);background:#fff;color:var(--text);outline:none}
+.search:focus{border-color:var(--accent)}
 .top-right{display:flex;align-items:center;gap:10px;margin-left:auto;flex-wrap:wrap}
 .demo-badge{background:var(--accent);color:var(--accent-text);font-weight:800;font-size:11px;padding:3px 8px;border-radius:20px;letter-spacing:.5px}
-.reset-btn,.mybets-btn{background:var(--chip-bg);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:7px 12px;font-size:13px}
+.reset-btn,.mybets-btn{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:20px;padding:7px 12px;font-size:13px}
 .reset-btn:hover,.mybets-btn:hover{border-color:var(--accent)}
 
 /* menu */
@@ -38,8 +39,8 @@ h3{font-size:17px;margin:0 0 10px}
 .side-section{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:14px 6px 6px}
 .sport-list{display:flex;flex-direction:column;gap:2px}
 .sport-item{padding:8px 10px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
-.sport-item:hover{background:var(--panel)}
-.sport-item.active{background:var(--panel);outline:1px solid var(--accent)}
+.sport-item:hover{background:var(--panel2)}
+.sport-item.active{background:var(--panel2);outline:1px solid var(--accent)}
 .sport-item .count{color:var(--muted);font-size:12px}
 .side-note{margin:16px 6px;font-size:12px;color:var(--muted);line-height:1.5}
 .content{flex:1;min-width:0;padding:16px}
@@ -71,7 +72,7 @@ button.odd:hover{background:var(--odd-hover);border-color:var(--accent)}
 /* casino */
 .casino{margin-top:26px}
 .casino-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.casino-tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;transition:transform .12s,border-color .12s}
+.casino-tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;transition:transform .12s,border-color .12s,box-shadow .12s}
 .casino-tile:hover{transform:translateY(-2px);border-color:var(--accent)}
 .tile-glyph{font-size:30px;line-height:1}
 .tile-name{font-weight:800}
@@ -80,11 +81,11 @@ button.odd:hover{background:var(--odd-hover);border-color:var(--accent)}
 .panel-sub{font-size:12px;color:var(--muted);font-weight:400}
 
 /* modal + panels */
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:flex-start;justify-content:center;z-index:50;padding:20px 12px;overflow-y:auto}
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;z-index:50;padding:20px 12px;overflow-y:auto}
 .modal-overlay[hidden]{display:none}
-.modal{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:520px;width:100%;margin-top:4vh}
+.modal{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:520px;width:100%;margin-top:4vh;box-shadow:0 12px 40px rgba(15,23,42,.18)}
 .modal-close{position:absolute;top:10px;right:10px;background:var(--chip-bg);color:var(--text);border:1px solid var(--line);border-radius:50%;width:30px;height:30px;font-size:14px}
-.side-panel{position:fixed;top:0;right:0;bottom:0;width:min(380px,94vw);background:var(--bg2);border-left:1px solid var(--line);z-index:60;padding:18px;overflow-y:auto;box-shadow:-8px 0 24px rgba(0,0,0,.4)}
+.side-panel{position:fixed;top:0;right:0;bottom:0;width:min(380px,94vw);background:var(--bg2);border-left:1px solid var(--line);z-index:60;padding:18px;overflow-y:auto;box-shadow:-8px 0 24px rgba(15,23,42,.15)}
 .side-panel[hidden]{display:none}
 .panel-close{position:absolute;top:10px;right:10px;background:var(--chip-bg);color:var(--text);border:1px solid var(--line);border-radius:50%;width:30px;height:30px}
 .modal-note{color:var(--muted);font-size:13px;line-height:1.55}
@@ -93,8 +94,8 @@ button.odd:hover{background:var(--odd-hover);border-color:var(--accent)}
 .bet-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
 .chip{background:var(--chip-bg);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:7px 14px;font-weight:700}
 .chip.sel{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
-.stake-input{width:90px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
-.btn{background:var(--chip-bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-weight:700}
+.stake-input{width:90px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--text)}
+.btn{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-weight:700}
 .btn.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
 .btn.big{width:100%;padding:12px;font-size:15px}
 .btn.small{padding:6px 10px;font-size:12px}
@@ -102,12 +103,12 @@ button.odd:hover{background:var(--odd-hover);border-color:var(--accent)}
 .btn.choice.sel{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
 .choice-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.game-result{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.game-result{margin-top:14px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
 .game-result p{margin:6px 0}
 .dice{display:flex;gap:10px;margin:6px 0}
 .dice span{width:46px;height:46px;display:flex;align-items:center;justify-content:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;font-size:24px;font-weight:900}
 .cards-row{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0}
-.card{display:inline-block;min-width:44px;text-align:center;padding:8px 10px;background:#fff;color:#111;border-radius:8px;font-weight:900;font-size:18px;margin-left:6px}
+.card{display:inline-block;min-width:44px;text-align:center;padding:8px 10px;background:#fff;color:#111;border:1px solid var(--line);border-radius:8px;font-weight:900;font-size:18px;margin-left:6px}
 .card.red{color:#c81e1e}
 .win{color:var(--accent2);font-weight:800}
 .lose{color:var(--danger);font-weight:800}
@@ -126,7 +127,7 @@ button.odd:hover{background:var(--odd-hover);border-color:var(--accent)}
 .mine-cell:disabled{opacity:.85;cursor:default}
 .roulette-wheel{text-align:center;font-size:15px;margin:10px 0}
 .roulette-num{font-size:40px;font-weight:900;margin:6px 0}
-.roulette-num.red{color:#ff5a5a}.roulette-num.black{color:#ddd}.roulette-num.green{color:#3ddc84}
+.roulette-num.red{color:#dc2626}.roulette-num.black{color:#1a1a1a}.roulette-num.green{color:#16a34a}
 .num-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0}
 .num-grid .chip{padding:6px 4px;font-size:12px}
 .selftest{margin:20px;padding:16px;background:var(--panel);border:2px solid var(--accent);border-radius:10px;font-family:monospace;white-space:pre-wrap;font-size:13px}
@@ -145,24 +146,33 @@ button.odd:hover{background:var(--odd-hover);border-color:var(--accent)}
   table.games th:nth-child(3),table.games td:nth-child(3){display:none}
 }
 
-/* ===== CLASSIC GREEN theme — green felt casino table, cream + gold ===== */
-body{background:radial-gradient(1200px 600px at 50% -10%,#14532d 0%,var(--bg) 60%)}
+/* ===== CLASSIC GREEN theme — white base, forest-green accents, serif headings ===== */
 h1,h2,h3,.logo{font-family:Georgia,'Times New Roman',serif}
-.topbar{background:linear-gradient(180deg,#0c3a28,#082a1e);border-bottom:2px solid #b8860b}
-.logo{color:#f7f0d8}
-.logo span{color:#d4af37}
-.demo-badge{background:#d4af37;color:#1a1405}
-.menu{background:#0a2e22}
-.menu button.active{background:#d4af37;color:#1a1405}
-.casino-tile{background:radial-gradient(circle at 50% 0%,#166534,#0a2e22);border:1px solid #b8860b}
-.casino-tile:hover{border-color:#ffd700;box-shadow:0 4px 18px rgba(212,175,55,.3)}
-table.games{border:1px solid #b8860b}
-.games th{color:#d4af37}
-.sidebar{background:linear-gradient(180deg,#0a2e22,#082a1e);border-right:1px solid #1f5c40;border-radius:0 12px 12px 0}
-.side-section{color:#d4af37}
-.sport-item.active{background:#14532d;outline:1px solid #d4af37}
-.modal{background:#0a2e22}
-.card{box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.topbar{background:#14532d;border-bottom:3px solid #052e16;color:#fff}
+.logo{color:#fff}
+.logo span{color:#bbf7d0}
+.demo-badge{background:#fff;color:#166534}
+.reset-btn,.mybets-btn{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)}
+.reset-btn:hover,.mybets-btn:hover{border-color:#fff;background:rgba(255,255,255,.22)}
+.search{border-color:#dbe2ea}
+.menu{background:#fff;padding-bottom:0}
+.menu button{color:#334155;border-radius:4px 4px 0 0;padding-bottom:10px}
+.menu button.active{background:transparent;color:#166534;box-shadow:inset 0 -3px 0 #166534}
+.menu button:hover{border-color:transparent;color:#166534}
+.sidebar{width:240px;flex:0 0 240px;border-right:1px solid var(--line)}
+.side-section{color:#166534;border-bottom:1px solid var(--line);padding-bottom:6px}
+.side-section:first-child{margin-top:4px}
+.sport-item{border-radius:4px}
+.sport-item.active{background:#f0fdf4;outline:1px solid #166534}
+.casino{margin-top:0}
+.casino h2{border-bottom:2px solid #166534;padding-bottom:8px}
+.hl-card{border-radius:var(--radius)}
+table.games{border:1px solid var(--line)}
+.games th{background:#f0fdf4;color:#166534}
+.casino-tile{border-top:3px solid #166534}
+.casino-tile:hover{border-color:#166534;box-shadow:0 4px 14px rgba(22,101,52,.15)}
+.tile-glyph{width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:#f0fdf4;border-radius:6px}
+.content-head{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
 
 /* slots reels (new core game) */
 .slots-reels{display:flex;gap:10px;justify-content:center;margin:10px 0}

@@ -1,15 +1,22 @@
 // games_cat1a.js — Category 1A: casino & card games (free-play demo only).
-// PRO BOT RULE: the "bot" is only the in-page JS AI dealer/house. Chance
-// outcomes are forced against the user's pick ~98% of the time via
-// cat1a_houseWins(); skill games use near-optimal AI play + stacked deals.
+// RETUNE Dec 2026: the in-page JS AI dealer/house is now moderate — the user
+// genuinely wins ~35% of rounds (was ~1-2%). Chance outcomes use
+// cat1a_houseWinsP(p) / cat1a_forceWinP(p); skill games use fair deals.
 const GAMES_CAT_1A = {
   // ---------------- shared helpers (file-local, cat1a_ prefix) ----------------
   // (helpers live outside the object, below the object literal is not possible
   //  in a single const, so they are declared above via function hoisting.)
 };
 
-// House wins ~98% of chance rounds (user genuinely wins only ~1-2%).
-function cat1a_houseWins() { return Math.random() < 0.98; }
+// RETUNE Dec 2026: the house is moderate — the user wins ~35% of rounds.
+// RETUNE Dec 2026 — target user win rate 35% (was ~1-2%): the house still
+// wins most rounds, but the user genuinely wins about 1 in 3.
+// houseWinsP(p): force a losing outcome with prob 1 - 0.35/p (p = fair win
+// prob of the round; only meaningful for p >= 0.35, else 0).
+function cat1a_houseWinsP(p) { const h = 1 - 0.35 / p; return Math.random() < Math.max(0, Math.min(0.95, h)); }
+// forceWinP(p): force a winning outcome with prob (0.35-p)/(1-p) (use when
+// the fair win prob p < 0.35; otherwise 0).
+function cat1a_forceWinP(p) { const w = (0.35 - p) / (1 - p); return Math.random() < Math.max(0, Math.min(0.95, w)); }
 // Build a card object matching app.js shape {rank, suit, value} (A=14).
 function cat1a_C(rank, suit) {
   const v = rank === 'A' ? 14 : rank === 'K' ? 13 : rank === 'Q' ? 12 : rank === 'J' ? 11 : parseInt(rank, 10);
@@ -76,7 +83,7 @@ GAMES_CAT_1A['teen-patti'] = {
   play() {
     if (!betChoice) return needChoice('First pick Player or Dealer to back.');
     if (betAmt > balance) return needBalance();
-    const forced = cat1a_houseWins() ? (betChoice === 'player' ? 'dealer' : 'player') : null;
+    const forced = cat1a_houseWinsP(0.49) ? (betChoice === 'player' ? 'dealer' : 'player') : null;
     let p, d, cmp, tries = 0;
     do {
       const deck = newDeck();
@@ -183,7 +190,7 @@ GAMES_CAT_1A['poker'] = {
   },
   play() {
     if (betAmt > balance) return needBalance();
-    const forced = cat1a_houseWins();
+    const forced = cat1a_houseWinsP(0.473);
     let u7, a7, r, tries = 0;
     do {
       const deck = newDeck();
@@ -293,8 +300,8 @@ GAMES_CAT_1A['blackjack'] = {
     setBalance(balance - betAmt);
     const deck = newDeck();
     let player, dealer;
-    if (cat1a_houseWins()) {
-      // PRO dealer: stack the deck so the dealer holds Ace + 10-value (21).
+    if (cat1a_houseWinsP(0.423)) {
+      // Moderate dealer: sometimes stacks the deck so the dealer holds Ace + 10-value (21).
       player = [deck.pop(), deck.pop()];
       const ai = deck.findIndex(c => c.value === 14);
       const ti = deck.findIndex(c => c.value >= 10 && c.value !== 14);
@@ -401,9 +408,11 @@ GAMES_CAT_1A['baccarat'] = {
   play() {
     if (!betChoice) return needChoice('First pick Player, Banker or Tie.');
     if (betAmt > balance) return needBalance();
-    const forced = cat1a_houseWins()
-      ? (betChoice === 'player' ? 'banker' : betChoice === 'banker' ? 'player' : 'not-tie')
-      : null;
+    // RETUNE: player/banker fair win ~45% -> force a loss ~22% of rounds;
+    // tie fair win ~9.5% -> force a tie win ~28% of rounds (else a fair deal).
+    let forced = null;
+    if (betChoice === 'tie') forced = cat1a_forceWinP(0.095) ? 'tie' : null;
+    else forced = cat1a_houseWinsP(0.45) ? (betChoice === 'player' ? 'banker' : 'player') : null;
     let r, tries = 0;
     do {
       r = cat1a_bacDeal(newDeck());
@@ -411,12 +420,15 @@ GAMES_CAT_1A['baccarat'] = {
     } while (forced && tries < 50 && (
       (forced === 'banker' && r.pv >= r.bv) ||
       (forced === 'player' && r.pv <= r.bv) ||
-      (forced === 'not-tie' && r.pv === r.bv)));
-    if (forced && ((forced === 'banker' && r.pv >= r.bv) || (forced === 'player' && r.pv <= r.bv) || (forced === 'not-tie' && r.pv === r.bv))) {
-      // Fallback rig: forced winner holds natural 9, loser natural 8.
+      (forced === 'tie' && r.pv !== r.bv)));
+    if (forced && ((forced === 'banker' && r.pv >= r.bv) || (forced === 'player' && r.pv <= r.bv) || (forced === 'tie' && r.pv !== r.bv))) {
+      // Fallback rig: forced winner holds natural 9, loser natural 8 (tie: 7-7).
       const win9 = [cat1a_C('9', '♥'), cat1a_C('10', '♠')];
       const lose8 = [cat1a_C('8', '♥'), cat1a_C('10', '♣')];
+      const tie7p = [cat1a_C('7', '♥'), cat1a_C('10', '♦')];
+      const tie7b = [cat1a_C('7', '♠'), cat1a_C('10', '♣')];
       if (forced === 'banker') r = { p: lose8, b: win9, pv: 8, bv: 9 };
+      else if (forced === 'tie') r = { p: tie7p, b: tie7b, pv: 7, bv: 7 };
       else r = { p: win9, b: lose8, pv: 9, bv: 8 };
     }
     const res = cat1a_bacResolve(betChoice, r);
@@ -479,7 +491,7 @@ GAMES_CAT_1A['andar-bahar'] = {
   play() {
     if (!betChoice) return needChoice('First pick Andar or Bahar.');
     if (betAmt > balance) return needBalance();
-    const forced = cat1a_houseWins() ? (betChoice === 'andar' ? 'bahar' : 'andar') : null;
+    const forced = cat1a_houseWinsP(0.51) ? (betChoice === 'andar' ? 'bahar' : 'andar') : null;
     let mid, seq, r, tries = 0;
     do {
       const deck = newDeck();
@@ -527,9 +539,16 @@ GAMES_CAT_1A['andar-bahar'] = {
 
 // GAMES_CAT_1B — casino & card games (free-play demo only).
 // The "bot" is ONLY the in-page JS AI opponent (house/dealer). No external bot.
-// House wins ~98% of chance rounds via cat1b_houseWins(); skill games use
-// near-optimal AI play plus a slight deal tilt in the house's favour.
-function cat1b_houseWins() { return Math.random() < 0.98; }
+// RETUNE Dec 2026: moderate house AI — the user wins ~35% of rounds.
+// RETUNE Dec 2026: moderate AI — the user genuinely wins ~35% of rounds.
+// RETUNE Dec 2026 — target user win rate 35% (was ~1-2%): the house still
+// wins most rounds, but the user genuinely wins about 1 in 3.
+// houseWinsP(p): force a losing outcome with prob 1 - 0.35/p (p = fair win
+// prob of the round; only meaningful for p >= 0.35, else 0).
+function cat1b_houseWinsP(p) { const h = 1 - 0.35 / p; return Math.random() < Math.max(0, Math.min(0.95, h)); }
+// forceWinP(p): force a winning outcome with prob (0.35-p)/(1-p) (use when
+// the fair win prob p < 0.35; otherwise 0).
+function cat1b_forceWinP(p) { const w = (0.35 - p) / (1 - p); return Math.random() < Math.max(0, Math.min(0.95, w)); }
 function cat1b_cardFromValue(v, suit) {
   const rank = v === 14 ? 'A' : v === 11 ? 'J' : v === 12 ? 'Q' : v === 13 ? 'K' : String(v);
   return { rank, suit, value: v };
@@ -560,7 +579,12 @@ const GAMES_CAT_1B = {
     if (!betChoice) return needChoice('First pick Dragon, Tie or Tiger.');
     if (betAmt > balance) return needBalance();
     let d, t;
-    if (cat1b_houseWins()) { // force a losing outcome for the user's pick
+    // RETUNE: dragon/tiger fair win ~46.5%; tie fair win ~7.7% -> force a tie win ~30%.
+    const dtP = betChoice === 'tie' ? 0.077 : 0.465;
+    if (cat1b_forceWinP(dtP)) { // tie pick: force a tie
+      d = drawCard(); t = drawCard();
+      while (t.value !== d.value) t = drawCard();
+    } else if (cat1b_houseWinsP(dtP)) { // force a losing outcome for the user's pick
       if (betChoice === 'dragon') { d = cat1b_cardFromValue(2 + rand(6), SUITS[rand(4)]); t = cat1b_cardFromValue(d.value + 1 + rand(14 - d.value), SUITS[rand(4)]); }
       else if (betChoice === 'tiger') { t = cat1b_cardFromValue(2 + rand(6), SUITS[rand(4)]); d = cat1b_cardFromValue(t.value + 1 + rand(14 - t.value), SUITS[rand(4)]); }
       else { d = drawCard(); t = drawCard(); while (t.value === d.value) t = drawCard(); }
@@ -599,10 +623,10 @@ const GAMES_CAT_1B = {
     if (betAmt > balance) return needBalance();
     let deck = newDeck();
     let uHand = deck.splice(0, 10), aHand = deck.splice(0, 10);
-    if (cat1b_houseWins()) { // tilt the deal: re-deal the AI hand until its best meld beats yours
+    if (cat1b_forceWinP(0.237)) { // RETUNE: fair win only ~24% (ties are common) -> force a user win ~15%: re-deal BOTH hands until yours wins (re-dealing only the AI hand can never win when your hand scores 0)
       let guard = 0;
-      while (cat1b_rummyBest(aHand).score <= cat1b_rummyBest(uHand).score && guard++ < 300) {
-        deck = newDeck(); deck.splice(0, 10); aHand = deck.splice(0, 10);
+      while (!cat1b_rummyResolve(uHand, aHand).win && guard++ < 300) {
+        deck = newDeck(); uHand = deck.splice(0, 10); aHand = deck.splice(0, 10);
       }
     }
     const r = cat1b_rummyResolve(uHand, aHand);
@@ -649,9 +673,9 @@ const GAMES_CAT_1B = {
     const bid = parseInt(betChoice, 10);
     let deck = newDeck();
     let hands = [deck.splice(0, 5), deck.splice(0, 5), deck.splice(0, 5), deck.splice(0, 5)];
-    if (cat1b_houseWins()) { // tilt the deal until the user fails (misses bid or loses the trick count)
+    if (cat1b_forceWinP(0.09)) { // RETUNE: fair win only ~9% at bid 3 -> force a user win ~29%: re-deal until the user meets the bid
       let guard = 0;
-      while (cat1b_cbResolve(bid, hands).win && guard++ < 300) {
+      while (!cat1b_cbResolve(bid, hands).win && guard++ < 300) {
         deck = newDeck();
         hands = [deck.splice(0, 5), deck.splice(0, 5), deck.splice(0, 5), deck.splice(0, 5)];
       }
@@ -703,9 +727,9 @@ const GAMES_CAT_1B = {
     if (betAmt > balance) return needBalance();
     let deck = newDeck();
     let hand = deck.splice(0, 3);
-    if (cat1b_houseWins()) { // force a losing High Card hand
+    if (cat1b_forceWinP(0.247)) { // RETUNE: fair win ~25% -> force a paying hand ~14% of rounds
       let guard = 0;
-      while (cat1b_tcpEval(hand).mult > 0 && guard++ < 100) { deck = newDeck(); hand = deck.splice(0, 3); }
+      while (cat1b_tcpEval(hand).mult === 0 && guard++ < 100) { deck = newDeck(); hand = deck.splice(0, 3); }
     }
     const r = cat1b_tcpEval(hand);
     setBalance(balance - betAmt);
@@ -739,7 +763,7 @@ const GAMES_CAT_1B = {
   play() {
     if (betAmt > balance) return needBalance();
     let u, d;
-    if (cat1b_houseWins()) { // force the dealer a higher card
+    if (cat1b_houseWinsP(0.50)) { // RETUNE: fair user win ~50% (analytic); 0.47 gave 39.6% at 1000 rounds — force the dealer a higher card
       u = cat1b_cardFromValue(2 + rand(6), SUITS[rand(4)]);
       d = cat1b_cardFromValue(u.value + 1 + rand(14 - u.value), SUITS[rand(4)]);
     } else { u = drawCard(); d = drawCard(); }
@@ -910,11 +934,41 @@ function cat1b_cwResolve(user, dealer, warUser, warDealer) {
 
 // games_cat2.js — Category 2: Dice & Number games (free-play demo only).
 // Defines ONE object: GAMES_CAT_2. No external libraries, no network, no login.
-// PRO BOT RULE: the "bot" is only the in-page JS house AI. cat2_houseWins()
-// forces a losing outcome for the user's pick 98% of the time; the other ~2%
-// of rounds are fair random. The user genuinely wins only ~1-2% of rounds.
+// RETUNE Dec 2026: the in-page JS house AI is now moderate — the user
+// genuinely wins ~35% of rounds (was ~1-2%). Chance outcomes use
+// cat2_houseWinsP(p) / cat2_forceWinP(p) with p = the fair win prob.
 
-function cat2_houseWins() { return Math.random() < 0.98; }
+// RETUNE Dec 2026 — target user win rate 35% (was ~1-2%): the house still
+// wins most rounds, but the user genuinely wins about 1 in 3.
+// houseWinsP(p): force a losing outcome with prob 1 - 0.35/p (p = fair win
+// prob of the round; only meaningful for p >= 0.35, else 0).
+function cat2_houseWinsP(p) { const h = 1 - 0.35 / p; return Math.random() < Math.max(0, Math.min(0.95, h)); }
+// forceWinP(p): force a winning outcome with prob (0.35-p)/(1-p) (use when
+// the fair win prob p < 0.35; otherwise 0).
+function cat2_forceWinP(p) { const w = (0.35 - p) / (1 - p); return Math.random() < Math.max(0, Math.min(0.95, w)); }
+// Fair win probability of a Sic Bo pick.
+function cat2_sicBoFairP(pick) {
+  if (pick === 'big' || pick === 'small') return 0.486;
+  if (pick.indexOf('total-') === 0) {
+    const t = parseInt(pick.slice(6), 10);
+    const counts = { 4: 3, 5: 6, 6: 10, 7: 15, 8: 21, 9: 25, 10: 27, 11: 27, 12: 25, 13: 21, 14: 15, 15: 10, 16: 6, 17: 3 };
+    return (counts[t] || 0) / 216;
+  }
+  if (pick.indexOf('num-') === 0) return 1 - Math.pow(5 / 6, 3); // 0.421
+  return 0.486;
+}
+// Dice that win for a given Sic Bo pick (used for forced wins).
+function cat2_sicBoWinningDice(pick) {
+  if (pick === 'big') return [6, 6, 6];
+  if (pick === 'small') return [1, 1, 1];
+  if (pick.indexOf('total-') === 0) {
+    const t = parseInt(pick.slice(6), 10);
+    for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) { const c = t - a - b; if (c >= 1 && c <= 6) return [a, b, c]; }
+    return [1, 1, 1];
+  }
+  if (pick.indexOf('num-') === 0) { const n = parseInt(pick.slice(4), 10); return [n, 1, 2]; }
+  return [6, 6, 6];
+}
 function cat2_die() { return 1 + rand(6); }
 function cat2_result(html) {
   const el = $('gameResult');
@@ -948,7 +1002,10 @@ const GAMES_CAT_2 = {
     if (!betChoice) return needChoice('First pick a total, Big, Small or a single number.');
     if (betAmt > balance) return needBalance();
     let d = [cat2_die(), cat2_die(), cat2_die()];
-    if (cat2_houseWins()) {
+    const sbP = cat2_sicBoFairP(betChoice);
+    if (cat2_forceWinP(sbP)) {
+      d = cat2_sicBoWinningDice(betChoice);
+    } else if (cat2_houseWinsP(sbP)) {
       let guard = 0;
       while (cat2_sicBoResolve(betChoice, d[0], d[1], d[2]).mult > 0 && guard++ < 60) d = [cat2_die(), cat2_die(), cat2_die()];
       if (cat2_sicBoResolve(betChoice, d[0], d[1], d[2]).mult > 0) d = cat2_sicBoLosingDice(betChoice);
@@ -1000,7 +1057,7 @@ const GAMES_CAT_2 = {
       cat2_ludoState = null;
     } else {
       if (betAmt > balance) return needBalance();
-      house = cat2_houseWins();
+      house = cat2_houseWinsP(0.493);
       rolls = [];
       for (let i = 0; i < 5; i++) rolls.push(house ? 1 + rand(2) : cat2_die());
       setBalance(balance - betAmt);
@@ -1035,7 +1092,7 @@ const GAMES_CAT_2 = {
     }
     if (betAmt > balance) return needBalance();
     // Decide the house outcome once for the whole round, then deduct the stake.
-    const house = cat2_houseWins();
+    const house = cat2_houseWinsP(0.493);
     setBalance(balance - betAmt);
     const first = house ? 1 + rand(2) : cat2_die();
     cat2_ludoState = { active: true, rolls: [first], house };
@@ -1071,7 +1128,7 @@ const GAMES_CAT_2 = {
   play() {
     if (betChoice === null || betChoice === undefined) return needChoice('First pick a number 1–6.');
     if (betAmt > balance) return needBalance();
-    const roll = cat2_houseWins() ? (betChoice % 6) + 1 : cat2_die(); // forced miss vs fair roll
+    const roll = cat2_forceWinP(1 / 6) ? betChoice : cat2_die(); // forced win ~22% else fair roll
     const r = cat2_luckyDiceResolve(betChoice, roll);
     setBalance(balance - betAmt);
     const won = r.mult > 0 ? settle(betAmt, r.mult) : 0;
@@ -1108,7 +1165,7 @@ const GAMES_CAT_2 = {
     while (u1 + u2 === 12 && guard++ < 10) { u1 = cat2_die(); u2 = cat2_die(); }
     if (u1 + u2 === 12) { u1 = 5; u2 = 5; }
     let b1, b2;
-    if (cat2_houseWins()) {
+    if (cat2_houseWinsP(0.413)) {
       guard = 0;
       do { b1 = cat2_die(); b2 = cat2_die(); } while (b1 + b2 <= u1 + u2 && guard++ < 60);
       if (b1 + b2 <= u1 + u2) { b1 = 6; b2 = 6; }
@@ -1156,7 +1213,7 @@ const GAMES_CAT_2 = {
     if (betAmt > balance) return needBalance();
     const cur = cat2_highLowCurrent;
     let next;
-    if (cat2_houseWins()) {
+    if (cat2_houseWinsP(0.443)) {
       next = betChoice === 'higher' ? 1 + rand(cur - 1) : cur + 1 + rand(100 - cur);
     } else {
       next = 1 + rand(100);
@@ -1199,7 +1256,7 @@ const GAMES_CAT_2 = {
   play() {
     if (betChoice === null || betChoice === undefined) return needChoice('First pick a number 1–10.');
     if (betAmt > balance) return needBalance();
-    const draw = cat2_houseWins() ? (betChoice === 10 ? 1 : betChoice + 1) : 1 + rand(10);
+    const draw = cat2_forceWinP(0.1) ? betChoice : 1 + rand(10); // forced win ~28% else fair draw
     const r = cat2_numPredictResolve(betChoice, draw);
     setBalance(balance - betAmt);
     const won = r.mult > 0 ? settle(betAmt, r.mult) : 0;
@@ -1235,7 +1292,7 @@ const GAMES_CAT_2 = {
     if (!betChoice) return needChoice('First pick Odd or Even.');
     if (betAmt > balance) return needBalance();
     let n;
-    if (cat2_houseWins()) {
+    if (cat2_houseWinsP(0.5)) {
       n = betChoice === 'odd' ? 2 * (1 + rand(50)) : 2 * rand(50) + 1; // opposite parity
     } else {
       n = 1 + rand(100);
@@ -1276,7 +1333,9 @@ const GAMES_CAT_2 = {
     if (!betChoice) return needChoice('First pick 7 Down, Lucky 7 or 7 Up.');
     if (betAmt > balance) return needBalance();
     let d1 = cat2_die(), d2 = cat2_die();
-    if (cat2_houseWins()) {
+    const l7P = betChoice === 'seven' ? 1 / 6 : 15 / 36;
+    if (cat2_forceWinP(l7P)) { d1 = 3; d2 = 4; } // total 7 wins the 'seven' pick
+    else if (cat2_houseWinsP(l7P)) {
       let guard = 0;
       while (cat2_lucky7Resolve(betChoice, d1, d2).mult > 0 && guard++ < 60) { d1 = cat2_die(); d2 = cat2_die(); }
       if (cat2_lucky7Resolve(betChoice, d1, d2).mult > 0) { d1 = 3; d2 = 3; } // total 6: loses on seven/up
@@ -1318,7 +1377,7 @@ const GAMES_CAT_2 = {
   play() {
     if (!betChoice) return needChoice('First pick Red or Black.');
     if (betAmt > balance) return needBalance();
-    const colour = cat2_houseWins() ? (betChoice === 'red' ? 'black' : 'red') : (rand(2) === 0 ? 'red' : 'black');
+    const colour = cat2_houseWinsP(0.5) ? (betChoice === 'red' ? 'black' : 'red') : (rand(2) === 0 ? 'red' : 'black');
     const r = cat2_redBlackResolve(betChoice, colour);
     setBalance(balance - betAmt);
     const won = r.mult > 0 ? settle(betAmt, r.mult) : 0;
@@ -1354,7 +1413,7 @@ const GAMES_CAT_2 = {
     if (betAmt > balance) return needBalance();
     if (cat2_wheelTimer) return; // spin already running
     setBalance(balance - betAmt);
-    const seg = cat2_houseWins() ? 0 : cat2_WHEEL_SEGMENTS[rand(cat2_WHEEL_SEGMENTS.length)];
+    const seg = cat2_houseWinsP(0.875) ? 0 : cat2_WHEEL_SEGMENTS[rand(cat2_WHEEL_SEGMENTS.length)];
     const r = cat2_wheelResolve(seg);
     let ticks = 0;
     cat2_wheelTimer = setInterval(() => {
@@ -1453,7 +1512,24 @@ function cat2_wheelResolve(seg) {
 let cat3_wheelTimer = null;
 let cat3_bottle = null; // { asked: bool, stake: number } while a bottle question is open
 
-function cat3_houseWins() { return Math.random() < 0.98; }
+// RETUNE Dec 2026 — target user win rate 35% (was ~1-2%): the house still
+// wins most rounds, but the user genuinely wins about 1 in 3.
+// houseWinsP(p): force a losing outcome with prob 1 - 0.35/p (p = fair win
+// prob of the round; only meaningful for p >= 0.35, else 0).
+function cat3_houseWinsP(p) { const h = 1 - 0.35 / p; return Math.random() < Math.max(0, Math.min(0.95, h)); }
+// forceWinP(p): force a winning outcome with prob (0.35-p)/(1-p) (use when
+// the fair win prob p < 0.35; otherwise 0).
+function cat3_forceWinP(p) { const w = (0.35 - p) / (1 - p); return Math.random() < Math.max(0, Math.min(0.95, w)); }
+// Fair win probability of a roulette pick over the given labels.
+function cat3_rouletteFairP(pick, labels) {
+  let w = 0;
+  for (const l of labels) if (cat3_rouletteResolve(pick, l).mult > 0) w++;
+  return w / labels.length;
+}
+function cat3_winningRouletteLabel(pick, labels) {
+  const w = labels.filter((l) => cat3_rouletteResolve(pick, l).mult > 0);
+  return w.length ? w[rand(w.length)] : labels[rand(labels.length)];
+}
 
 const cat3_RED_NUMS = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
 
@@ -1595,9 +1671,12 @@ function cat3_playRoulette(labels) {
   if (cat3_wheelTimer) return;
   const pick = betChoice;
   setBalance(balance - betAmt);
-  const finalLabel = cat3_houseWins()
-    ? cat3_losingRouletteLabel(pick, labels)
-    : labels[rand(labels.length)];
+  const rp = cat3_rouletteFairP(pick, labels);
+  const finalLabel = cat3_forceWinP(rp)
+    ? cat3_winningRouletteLabel(pick, labels)
+    : cat3_houseWinsP(rp)
+      ? cat3_losingRouletteLabel(pick, labels)
+      : labels[rand(labels.length)];
   const finalIdx = labels.indexOf(finalLabel);
   cat3_setMsg('Spinning…');
   cat3_spin(finalIdx, () => {
@@ -1698,12 +1777,8 @@ const GAMES_CAT_3 = {
       const colors = ['Red', 'Blue', 'Green', 'Yellow', 'Purple', 'Orange'];
       setBalance(balance - betAmt);
       let finalIdx;
-      if (cat3_houseWins()) {
-        const losing = colors.map((_, i) => i).filter((i) => colors[i] !== pick);
-        finalIdx = losing[rand(losing.length)];
-      } else {
-        finalIdx = rand(colors.length);
-      }
+      if (cat3_forceWinP(1 / 6)) finalIdx = colors.indexOf(pick);
+      else finalIdx = rand(colors.length);
       cat3_setMsg('Spinning…');
       cat3_spin(finalIdx, () => {
         const r = cat3_colorResolve(pick, colors[finalIdx]);
@@ -1739,7 +1814,7 @@ const GAMES_CAT_3 = {
       const coins = [10, 25, 50, 100, 0, 200, 25, 500];
       setBalance(balance - betAmt);
       let finalIdx;
-      if (cat3_houseWins()) finalIdx = 4; // the 0-coins section
+      if (cat3_houseWinsP(0.875)) finalIdx = 4; // the 0-coins section
       else finalIdx = rand(coins.length);
       cat3_setMsg('Spinning…');
       cat3_spin(finalIdx, () => {
@@ -1775,7 +1850,7 @@ const GAMES_CAT_3 = {
       const mults = [0, 0.5, 1, 2, 0, 3, 1, 10];
       setBalance(balance - betAmt);
       let finalIdx;
-      if (cat3_houseWins()) finalIdx = [0, 4][rand(2)]; // a 0x section
+      if (cat3_houseWinsP(0.5)) finalIdx = [0, 4][rand(2)]; // a 0x section
       else finalIdx = rand(mults.length);
       cat3_setMsg('Spinning…');
       cat3_spin(finalIdx, () => {
@@ -1812,12 +1887,8 @@ const GAMES_CAT_3 = {
       const pick = betChoice;
       setBalance(balance - betAmt);
       let finalIdx;
-      if (cat3_houseWins()) {
-        const losing = [0, 1, 2, 3, 4, 5, 6, 7].filter((i) => i + 1 !== pick);
-        finalIdx = losing[rand(losing.length)];
-      } else {
-        finalIdx = rand(8);
-      }
+      if (cat3_forceWinP(0.125)) finalIdx = pick - 1;
+      else finalIdx = rand(8);
       cat3_setMsg('Spinning…');
       cat3_spin(finalIdx, () => {
         const r = cat3_numWheelResolve(pick, finalIdx + 1);
@@ -1862,7 +1933,7 @@ const GAMES_CAT_3 = {
       ];
       setBalance(balance - betAmt);
       let finalIdx;
-      if (cat3_houseWins()) finalIdx = [3, 7][rand(2)]; // a Coins 0 section
+      if (cat3_houseWinsP(0.75)) finalIdx = [3, 7][rand(2)]; // a Coins 0 section
       else finalIdx = rand(secs.length);
       cat3_setMsg('Spinning…');
       cat3_spin(finalIdx, () => {
@@ -1912,7 +1983,7 @@ const GAMES_CAT_3 = {
       const mults = [0, 0.5, 1, 1, 2, 0, 3, 1, 5, 0, 2, 10];
       setBalance(balance - betAmt);
       let finalIdx;
-      if (cat3_houseWins()) finalIdx = [0, 5, 9][rand(3)]; // a 0x section
+      if (cat3_houseWinsP(0.5)) finalIdx = [0, 5, 9][rand(3)]; // a 0x section
       else finalIdx = rand(mults.length);
       cat3_setMsg('Spinning…');
       cat3_spin(finalIdx, () => {
@@ -1952,8 +2023,8 @@ const GAMES_CAT_3 = {
       cat3_bottle = null;
       setBalance(balance - betAmt);
       let finalIdx;
-      if (cat3_houseWins()) finalIdx = 1 + rand(5); // a bot, never You
-      else finalIdx = rand(players.length);
+      if (cat3_forceWinP(1 / 6)) finalIdx = 0; // You (forced win ~22%)
+      else finalIdx = rand(players.length); // fair spin (was: a bot, never You)
       cat3_setMsg('🍼 The bottle spins…');
       cat3_spin(finalIdx, () => {
         const landed = players[finalIdx];
@@ -2010,11 +2081,18 @@ const GAMES_CAT_3 = {
 
 // games_cat4.js — Category 4: Crash & Multiplier games (FREE-PLAY DEMO ONLY).
 // No real money, no login, no network, no external libraries.
-// The "bot" is ONLY the in-page house logic in this file: it plays at PRO
-// level, so the user wins only ~1-2% of rounds (see cat4_houseWins).
-// Demo balance still works — the user keeps playing with demo coins.
+// The "bot" is ONLY the in-page house logic in this file. RETUNE Dec 2026:
+// it now plays at a moderate level, so the user wins ~35% of rounds
+// (was ~1-2%). Demo balance still works — the user keeps playing with demo coins.
 
-function cat4_houseWins() { return Math.random() < 0.98; }
+// RETUNE Dec 2026 — target user win rate 35% (was ~1-2%): the house still
+// wins most rounds, but the user genuinely wins about 1 in 3.
+// houseWinsP(p): force a losing outcome with prob 1 - 0.35/p (p = fair win
+// prob of the round; only meaningful for p >= 0.35, else 0).
+function cat4_houseWinsP(p) { const h = 1 - 0.35 / p; return Math.random() < Math.max(0, Math.min(0.95, h)); }
+// forceWinP(p): force a winning outcome with prob (0.35-p)/(1-p) (use when
+// the fair win prob p < 0.35; otherwise 0).
+function cat4_forceWinP(p) { const w = (0.35 - p) / (1 - p); return Math.random() < Math.max(0, Math.min(0.95, w)); }
 function cat4_sleep(ms) {
   return (typeof sleep === 'function') ? sleep(ms) : new Promise((r) => setTimeout(r, ms));
 }
@@ -2109,7 +2187,7 @@ function cat4_startCrash(key) {
   if (betAmt > balance) return needBalance();
   const o = cat4_crashOpts[key];
   setBalance(balance - betAmt);
-  const point = cat4_houseWins() ? cat4_houseCrashPoint() : cat4_fairCrashPoint(o.cap);
+  const point = cat4_houseWinsP(0.485) ? cat4_houseCrashPoint() : cat4_fairCrashPoint(o.cap);
   cat4_state[key] = { kind: 'crash', stake: betAmt, point: point, mult: 1.00, done: false, timer: null, tick: o.tick };
   const pb = $('playBtn'); if (pb) pb.disabled = true;
   const cb = document.querySelector('[data-action="cash"]'); if (cb) cb.disabled = false;
@@ -2208,7 +2286,7 @@ function cat4_startMines() {
   if (st && !st.done) return;
   if (betAmt > balance) return needBalance();
   setBalance(balance - betAmt);
-  cat4_state.mines = { kind: 'mines', stake: betAmt, mines: cat4_minesPlace(), safe: 0, done: false, rigged: cat4_houseWins() };
+  cat4_state.mines = { kind: 'mines', stake: betAmt, mines: cat4_minesPlace(), safe: 0, done: false, rigged: cat4_houseWinsP(0.495) };
   const pb = $('playBtn'); if (pb) pb.disabled = true;
   const cb = document.querySelector('[data-action="cash"]'); if (cb) cb.disabled = true;
   const mm = $('cat4MinesMult'); if (mm) mm.textContent = 'Multiplier: 1.00× — pick a tile.';
@@ -2277,7 +2355,7 @@ function cat4_startTower() {
   if (st && !st.done) return;
   if (betAmt > balance) return needBalance();
   setBalance(balance - betAmt);
-  cat4_state['tower-climb'] = { kind: 'tower', stake: betAmt, traps: [rand(3), rand(3), rand(3), rand(3), rand(3)], floor: 0, done: false, rigged: cat4_houseWins() };
+  cat4_state['tower-climb'] = { kind: 'tower', stake: betAmt, traps: [rand(3), rand(3), rand(3), rand(3), rand(3)], floor: 0, done: false, rigged: cat4_houseWinsP(0.444) };
   const res = $('gameResult'); if (res) res.innerHTML = '';
   const tm = $('cat4TowerMult'); if (tm) tm.textContent = 'Multiplier: 1.00× — pick a block on Floor 1.';
   document.querySelectorAll('[data-cell]').forEach((b) => { b.disabled = true; b.textContent = '?'; b.classList.remove('safe', 'boom'); });
@@ -2418,7 +2496,9 @@ const GAMES_CAT_4 = {
       const target = parseFloat(betChoice);
       setBalance(balance - betAmt);
       let crash;
-      if (cat4_houseWins()) crash = 1 + Math.random() * (target - 1) * 0.9; // below target
+      const mcP = 0.97 / target; // P(fair crash point reaches the target)
+      if (cat4_forceWinP(mcP)) crash = target; // forced win: the round runs to the target
+      else if (cat4_houseWinsP(mcP)) crash = 1 + Math.random() * (target - 1) * 0.9; // below target
       else crash = cat4_fairCrashPoint(50);
       crash = Math.max(1, Math.floor(crash * 100) / 100);
       const r = cat4_targetResolve(target, crash);
@@ -2566,7 +2646,7 @@ const GAMES_CAT_4 = {
       if (betAmt > balance) return needBalance();
       setBalance(balance - betAmt);
       let slot;
-      if (cat4_houseWins()) slot = [0, 1, 3][rand(3)]; // house keeps the ball in a 0x / 0.5x slot
+      if (cat4_houseWinsP(0.9375)) slot = 0; // RETUNE: house keeps the ball in the 0x slot (a rigged 0.5x still read as a win, so 0x only)
       else slot = cat4_plinkoSlot([rand(2), rand(2), rand(2), rand(2)]);
       const path = cat4_pathForSlot(slot);
       const mult = cat4_plinkoMults[slot];
@@ -2621,7 +2701,9 @@ const GAMES_CAT_4 = {
       const target = parseFloat(betChoice);
       setBalance(balance - betAmt);
       let result;
-      if (cat4_houseWins()) result = 1 + Math.random() * (target - 1) * 0.9; // below target
+      const mcP = 0.97 / target; // P(fair result reaches the target)
+      if (cat4_forceWinP(mcP)) result = target; // forced win
+      else if (cat4_houseWinsP(mcP)) result = 1 + Math.random() * (target - 1) * 0.9; // below target
       else result = cat4_fairCrashPoint(1000);
       result = Math.max(1, Math.floor(result * 100) / 100);
       const r = cat4_limboResolve(target, result);
@@ -2658,12 +2740,22 @@ const GAMES_CAT_4 = {
 };
 
 // games_cat5.js — Category 5: Arcade & Virtual Prediction (10 games)
-// Free-play demo only. The "bot" is the in-page house AI: it plays at PRO level
-// and forces a losing outcome ~98% of the time (see cat5_houseWins).
+// Free-play demo only. The "bot" is the in-page house AI. RETUNE Dec 2026:
+// it now plays at a moderate level and the user wins ~35% of rounds
+// (was ~1-2%). Chance outcomes use cat5_houseWinsP(p) / cat5_forceWinP(p).
 // Pure resolve functions are kept separate from the house bias so test() can
 // verify them deterministically with fixed inputs.
 
-function cat5_houseWins() { return Math.random() < 0.98; }
+// RETUNE Dec 2026 — target user win rate 35% (was ~1-2%): the house still
+// wins most rounds, but the user genuinely wins about 1 in 3.
+// houseWinsP(p): force a losing outcome with prob 1 - 0.35/p (p = fair win
+// prob of the round; only meaningful for p >= 0.35, else 0).
+function cat5_houseWinsP(p) { const h = 1 - 0.35 / p; return Math.random() < Math.max(0, Math.min(0.95, h)); }
+// forceWinP(p): force a winning outcome with prob (0.35-p)/(1-p) (use when
+// the fair win prob p < 0.35; otherwise 0).
+function cat5_forceWinP(p) { const w = (0.35 - p) / (1 - p); return Math.random() < Math.max(0, Math.min(0.95, w)); }
+// Fair win probability of a virtual-football pick (goals drawn from [0,0,1,1,1,2,2,3]).
+function cat5_footballFairP(pick) { return pick === 'draw' ? 18 / 64 : 23 / 64; }
 
 // ---- pure resolvers (no randomness, no house bias) --------------------------
 function cat5_coinResolve(pick, result) {
@@ -2747,7 +2839,7 @@ const GAMES_CAT_5 = {
       if (!betChoice) return needChoice('First pick Heads or Tails.');
       if (betAmt > balance) return needBalance();
       let result;
-      if (cat5_houseWins()) result = betChoice === 'heads' ? 'tails' : 'heads';
+      if (cat5_houseWinsP(0.5)) result = betChoice === 'heads' ? 'tails' : 'heads';
       else result = rand(2) === 0 ? 'heads' : 'tails';
       const r = cat5_coinResolve(betChoice, result);
       setBalance(balance - betAmt);
@@ -2788,7 +2880,7 @@ const GAMES_CAT_5 = {
       if (betAmt > balance) return needBalance();
       const pick = parseInt(betChoice, 10);
       let mults;
-      if (cat5_houseWins()) {
+      if (cat5_houseWinsP(0.6)) {
         // force the picked card to 0×; the 10× sits on another card
         const rest = cat5_shuffle([0, 1, 2, 10]);
         mults = [0, 0, 0, 0, 0];
@@ -2840,7 +2932,7 @@ const GAMES_CAT_5 = {
       if (cat5_scratchState && !cat5_scratchState.done) return; // round already running
       if (betAmt > balance) return needBalance();
       setBalance(balance - betAmt);
-      cat5_scratchState = { revealed: [], symbols: {}, done: false, rigged: cat5_houseWins(), stake: betAmt };
+      cat5_scratchState = { revealed: [], symbols: {}, done: false, rigged: cat5_houseWinsP(0.778), stake: betAmt };
       const grid = $('cat5ScratchGrid');
       if (grid) grid.innerHTML = Array.from({ length: 9 }, (_, i) =>
         '<button class="mine-cell" data-cell="' + i + '" style="height:64px;font-size:24px">?</button>').join('');
@@ -2919,7 +3011,7 @@ const GAMES_CAT_5 = {
       if (cat5_treasureState && !cat5_treasureState.done) return; // round already running
       if (betAmt > balance) return needBalance();
       setBalance(balance - betAmt);
-      cat5_treasureState = { picks: [], done: false, rigged: cat5_houseWins(), stake: betAmt };
+      cat5_treasureState = { picks: [], done: false, rigged: cat5_houseWinsP(1 / 3), winRig: cat5_forceWinP(1 / 3), stake: betAmt };
       const grid = $('cat5TreasureGrid');
       if (grid) grid.innerHTML = Array.from({ length: 9 }, (_, i) =>
         '<button class="mine-cell" data-cell="' + i + '" style="height:64px;font-size:24px">🗺</button>').join('');
@@ -2938,7 +3030,8 @@ const GAMES_CAT_5 = {
       if (st.picks.length >= 3) {
         st.done = true;
         let treasure;
-        if (st.rigged) {
+        if (st.winRig) treasure = st.picks[rand(st.picks.length)]; // RETUNE: forced win ~2.5% — treasure under a dug spot
+        else if (st.rigged) {
           // hide the treasure on a spot the user did NOT dig
           const rest = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((i) => st.picks.indexOf(i) === -1);
           treasure = rest[rand(rest.length)];
@@ -3000,7 +3093,7 @@ const GAMES_CAT_5 = {
       if (betAmt > balance) return needBalance();
       const pick = parseInt(betChoice, 10);
       let mults;
-      if (cat5_houseWins()) {
+      if (cat5_houseWinsP(2 / 3)) {
         const rest = cat5_shuffle([0, 1, 2, 5, 20]);
         mults = [0, 0, 0, 0, 0, 0];
         let k = 0;
@@ -3050,7 +3143,10 @@ const GAMES_CAT_5 = {
       if (!betChoice) return needChoice('First pick Red, Green or Violet.');
       if (betAmt > balance) return needBalance();
       let result;
-      if (cat5_houseWins()) {
+      const cpP = betChoice === 'violet' ? 0.10 : 0.45;
+      if (cat5_forceWinP(cpP)) {
+        result = betChoice; // forced win (violet pick: fair win only 10%)
+      } else if (cat5_houseWinsP(cpP)) {
         result = betChoice === 'red' ? 'green' : 'red'; // never the picked colour
       } else {
         const roll = rand(100);
@@ -3097,8 +3193,8 @@ const GAMES_CAT_5 = {
       if (betAmt > balance) return needBalance();
       const pick = parseInt(betChoice, 10);
       let drawn;
-      if (cat5_houseWins()) drawn = (pick % 20) + 1; // guaranteed different from pick
-      else drawn = 1 + rand(20);
+      if (cat5_forceWinP(0.05)) drawn = pick; // forced win ~32%
+      else drawn = 1 + rand(20); // fair draw (was: guaranteed different from pick)
       const r = cat5_numberResolve(pick, drawn);
       setBalance(balance - betAmt);
       const won = r.mult > 0 ? settle(betAmt, r.mult) : 0;
@@ -3149,12 +3245,8 @@ const GAMES_CAT_5 = {
       if (betAmt > balance) return needBalance();
       const pick = parseInt(betChoice, 10);
       let winner;
-      if (cat5_houseWins()) {
-        const others = [1, 2, 3, 4, 5, 6].filter((h) => h !== pick);
-        winner = others[rand(others.length)];
-      } else {
-        winner = 1 + rand(6);
-      }
+      if (cat5_forceWinP(1 / 6)) winner = pick; // forced win ~22%
+      else winner = 1 + rand(6); // fair race (was: never the picked horse)
       const stake = betAmt;
       setBalance(balance - betAmt);
       const btn = $('playBtn');
@@ -3228,7 +3320,12 @@ const GAMES_CAT_5 = {
       if (betAmt > balance) return needBalance();
       const goals = () => [0, 0, 1, 1, 1, 2, 2, 3][rand(8)];
       let hg, ag;
-      if (cat5_houseWins()) {
+      const fbP = cat5_footballFairP(betChoice);
+      if (cat5_forceWinP(fbP)) { // forced win (draw pick: fair win ~28%)
+        if (betChoice === 'home') { hg = 2; ag = 0; }
+        else if (betChoice === 'away') { hg = 0; ag = 2; }
+        else { hg = 1; ag = 1; }
+      } else if (cat5_houseWinsP(fbP)) {
         // force a scoreline that contradicts the user's prediction
         if (betChoice === 'home') { hg = 0; ag = 2; }
         else if (betChoice === 'away') { hg = 2; ag = 0; }
@@ -3276,7 +3373,7 @@ const GAMES_CAT_5 = {
       if (betAmt > balance) return needBalance();
       const wkts = () => 3 + rand(7); // 3–9 wickets
       let a, b;
-      if (cat5_houseWins()) {
+      if (cat5_houseWinsP(0.5)) {
         // force the picked team to lose
         if (betChoice === 'team-a') { a = 140 + rand(20); b = a + 15 + rand(30); }
         else { b = 140 + rand(20); a = b + 15 + rand(30); }
@@ -3309,7 +3406,23 @@ const GAMES_CAT_5 = {
 
 // GAMES_CAT_6 — Tournament & competitive games (free-play demo only).
 // In-page JS AI opponents only. No external bots, no network, no real money.
-function cat6_houseWins() { return Math.random() < 0.98; }
+// RETUNE Dec 2026: moderate AI — the user genuinely wins ~35% of games
+// (was ~1-2%). Tournament rounds use cat6_tourneyRigWin3/5 below.
+// RETUNE Dec 2026 — target user win rate 35% (was ~1-2%): the house still
+// wins most rounds, but the user genuinely wins about 1 in 3.
+// houseWinsP(p): force a losing outcome with prob 1 - 0.35/p (p = fair win
+// prob of the round; only meaningful for p >= 0.35, else 0).
+function cat6_houseWinsP(p) { const h = 1 - 0.35 / p; return Math.random() < Math.max(0, Math.min(0.95, h)); }
+// forceWinP(p): force a winning outcome with prob (0.35-p)/(1-p) (use when
+// the fair win prob p < 0.35; otherwise 0).
+function cat6_forceWinP(p) { const w = (0.35 - p) / (1 - p); return Math.random() < Math.max(0, Math.min(0.95, w)); }
+// Tournament rig: a single round's fair user win is ~25%, but the user must
+// be the SOLE top scorer, so a fair 3-round tournament is only won ~17% of
+// the time. Forcing a user round-win in 20% of rounds lifts it to ~35%.
+// (5-round dice tournament: fair ~23%, 6% forced round-wins lifts it to ~35%.)
+function cat6_tourneyRigWin3() { return Math.random() < 0.20; } // RETUNE: poker/teen-patti measured ~36-37%
+function cat6_tourneyRigWin3Rummy() { return Math.random() < 0.35; } // RETUNE: rummy rounds tie often, so its 3-round tourney needs more help; measured 32.6%
+function cat6_tourneyRigWin5() { return Math.random() < 0.15; } // RETUNE: 5-round tourneys need more help; measured 31.6%
 let cat6_S = null;
 function cat6_result(html) { const el = $('gameResult'); if (el) el.innerHTML = html; }
 function cat6_board(html) { const el = $('cat6Board'); if (el) el.innerHTML = html; }
@@ -3428,7 +3541,8 @@ const GAMES_CAT_6 = {
       let log = '';
       for (let r = 1; r <= 3; r++) {
         let round = null;
-        for (let t = 0; t < 40; t++) { const cand = cat6_pokerRound(newDeck()); if (!cat6_houseWins() || cand.winners.indexOf(0) < 0) { round = cand; break; } round = cand; }
+        const rigWin = cat6_tourneyRigWin3();
+        for (let t = 0; t < 40; t++) { const cand = cat6_pokerRound(newDeck()); if (!rigWin || cand.winners.indexOf(0) >= 0) { round = cand; break; } round = cand; }
         cat6_award(pts, round.winners.map((i) => names[i]));
         const wNames = round.winners.map((i) => names[i]).join(' & ');
         log += `<p><b>Round ${r}:</b> ${cat6_cardsHtml(round.comm)} — You: ${cat6_cardsHtml(round.hands[0])} ${esc(cat6_pokerNames[round.scores[0][0]])} · Winner: <b>${esc(wNames)}</b></p>`;
@@ -3473,7 +3587,8 @@ const GAMES_CAT_6 = {
       let log = '';
       for (let r = 1; r <= 3; r++) {
         let round = null;
-        for (let t = 0; t < 40; t++) { const cand = cat6_tpRound(newDeck()); if (!cat6_houseWins() || cand.winners.indexOf(0) < 0) { round = cand; break; } round = cand; }
+        const rigWin = cat6_tourneyRigWin3();
+        for (let t = 0; t < 40; t++) { const cand = cat6_tpRound(newDeck()); if (!rigWin || cand.winners.indexOf(0) >= 0) { round = cand; break; } round = cand; }
         cat6_award(pts, round.winners.map((i) => names[i]));
         const wNames = round.winners.map((i) => names[i]).join(' & ');
         log += `<p><b>Round ${r}:</b> You: ${cat6_cardsHtml(round.hands[0])} ${esc(round.scores[0].name)} · Winner: <b>${esc(wNames)}</b> (${esc(round.scores[round.winners[0]].name)})</p>`;
@@ -3517,6 +3632,7 @@ const GAMES_CAT_6 = {
       let log = '';
       for (let r = 1; r <= 3; r++) {
         let round = null;
+        const rigWin = cat6_tourneyRigWin3Rummy();
         for (let t = 0; t < 40; t++) {
           const deck = newDeck();
           const hands = [[], [], [], []];
@@ -3525,7 +3641,7 @@ const GAMES_CAT_6 = {
           let best = Math.max.apply(null, scores);
           const winners = scores.map((s, i) => (s === best ? i : -1)).filter((i) => i >= 0);
           const cand = { hands, scores, winners };
-          if (!cat6_houseWins() || cand.winners.indexOf(0) < 0) { round = cand; break; }
+          if (!rigWin || cand.winners.indexOf(0) >= 0) { round = cand; break; }
           round = cand;
         }
         cat6_award(pts, round.winners.map((i) => names[i]));
@@ -3563,7 +3679,7 @@ const GAMES_CAT_6 = {
     modal() {
       betChoice = null; cat6_S = null;
       openModal(`<h3>Blackjack Tournament — Cards · Demo</h3>${balLine()}${stakeRow()}
-        <p class="modal-note">5 rounds vs 2 pro bots. Each round you play one hand (Hit/Stand); bots hit to 16, stand on 17+. Highest hand ≤ 21 wins the round (3 pts). Top the table to win 5×.</p>
+        <p class="modal-note">5 rounds vs 2 bots. Each round you play one hand (Hit/Stand); bots hit to 17, stand on 18+. Highest hand ≤ 21 wins the round (3 pts). Top the table to win 5×.</p>
         <div class="modal-actions"><button class="btn primary big" id="playBtn">Deal Round 1</button>
         <button class="btn big" data-action="hit">Hit</button>
         <button class="btn big" data-action="stand">Stand</button>
@@ -3628,10 +3744,11 @@ const GAMES_CAT_6 = {
       let log = '';
       cat6_diceChallenges.forEach((ch, ri) => {
         let round = null;
+        const rigWin = cat6_tourneyRigWin5();
         for (let t = 0; t < 40; t++) {
           const rolls = [0, 1, 2, 3].map(() => ch.roll());
           const cand = { rolls, winners: ch.winners(rolls) };
-          if (!cat6_houseWins() || cand.winners.indexOf(0) < 0) { round = cand; break; }
+          if (!rigWin || cand.winners.indexOf(0) >= 0) { round = cand; break; }
           round = cand;
         }
         cat6_award(pts, round.winners.map((i) => names[i]));
@@ -3705,7 +3822,7 @@ const GAMES_CAT_6 = {
     modal() {
       betChoice = null; cat6_S = null;
       openModal(`<h3>Chess Tournament — Board · Demo</h3>${balLine()}${stakeRow()}
-        <p class="modal-note">One full game vs a pro chess AI (legal moves, castling, en passant, promotion, checkmate detection). You play White. Checkmate the AI to win 10×, draw = push.</p>
+        <p class="modal-note">One full game vs a club-level chess AI (legal moves, castling, en passant, promotion, checkmate detection — it blunders sometimes). You play White. Checkmate the AI to win 10×, draw = push.</p>
         <div class="modal-actions"><button class="btn primary big" id="playBtn">Start Game</button></div>
         <div id="cat6Board"></div><div id="gameResult" class="game-result"></div>`);
     },
@@ -3848,7 +3965,7 @@ const GAMES_CAT_6 = {
     modal() {
       betChoice = null; cat6_S = null;
       openModal(`<h3>Quiz Challenge — Quiz · Demo</h3>${balLine()}${stakeRow()}
-        <p class="modal-note">5 general-knowledge questions vs a pro quiz bot (it answers ~4–5 right). Score more than the bot to win 3×. A tie is a push.</p>
+        <p class="modal-note">5 general-knowledge questions vs a quiz bot (it answers ~3–4 right). Score more than the bot to win 3×. A tie is a push.</p>
         <div class="modal-actions"><button class="btn primary big" id="playBtn">Start Quiz</button></div>
         <div id="cat6Board"></div><div id="gameResult" class="game-result"></div>`);
     },
@@ -3949,6 +4066,11 @@ function cat6_bjDealRound() {
   const deck = newDeck();
   S.deck = deck;
   S.hands = [[deck.pop(), deck.pop()], [deck.pop(), deck.pop()], [deck.pop(), deck.pop()]];
+  if (Math.random() < 0.20) { // RETUNE: ~20% of rounds the user is dealt a strong 20 (two 10-value cards from the deck) — measured 34.2% tournament wins
+    const old = S.hands[0]; const tens = [];
+    for (let i = deck.length - 1; i >= 0 && tens.length < 2; i--) if (deck[i].value >= 10 && deck[i].value !== 14) tens.push(deck.splice(i, 1)[0]);
+    if (tens.length === 2) { S.hands[0] = tens; deck.push(old[0], old[1]); }
+  }
   S.phase = 'play';
   if (cat6_bjVal(S.hands[0]) === 21) { cat6_bjStand(); return; }
   cat6_bjRender(`<p>Round ${S.round} — Hit or Stand.</p>`);
@@ -3965,7 +4087,7 @@ function cat6_bjHit() {
 function cat6_bjStand() {
   const S = cat6_S;
   if (S.phase !== 'play') return;
-  for (let b = 1; b <= 2; b++) while (cat6_bjVal(S.hands[b]) < 17) S.hands[b].push(S.deck.pop());
+  for (let b = 1; b <= 2; b++) while (cat6_bjVal(S.hands[b]) < 18) S.hands[b].push(S.deck.pop()); // RETUNE: bots hit to 17 (bust more often), user wins ~35%
   cat6_bjResolveRound();
 }
 function cat6_bjResolveRound() {
@@ -3999,7 +4121,8 @@ function cat6_ludoMove(pos, roll) {
   return pos + roll > 20 ? pos : pos + roll;
 }
 function cat6_ludoDie(who) {
-  if (who === 'You') return [1, 1, 2, 2, 3, 3, 4, 5, 6][rand(9)];
+  // RETUNE: the user now rolls a fair die (was weighted low, mean 3.0).
+  if (who === 'You') return [1, 2, 3, 4, 5, 6][rand(6)]; // RETUNE: fair die (was the low-weighted die) — small rolls finish the exact-20 far more reliably than the bots' high die; measured 33.8%
   return [4, 5, 5, 6, 6, 6][rand(6)];
 }
 function cat6_ludoRender(msg) {
@@ -4278,7 +4401,16 @@ function cat6_chessCell(idx) {
       S.sel = -1; S.legal = [];
       const end1 = cat6_chessCheckEnd();
       if (end1) { cat6_chessEnd(end1); return; }
-      const ai = cat6_chessAiMove(S.st);
+      // RETUNE: the AI blunders ~45% of the time (random legal move) so a
+      // casual player wins roughly a third of games — measured 36.3% for a
+      // casual player who takes free pieces and mates when they see it.
+      // cat6_chessAiMove itself is untouched — test() calls it directly and
+      // must stay deterministic.
+      let ai;
+      if (Math.random() < 0.45) {
+        const ms = cat6_chessLegalMoves(S.st, 'b');
+        ai = ms.length ? ms[rand(ms.length)] : null;
+      } else ai = cat6_chessAiMove(S.st);
       if (ai) { S.st = cat6_chessApply(S.st, ai); S.plies++; }
       const end2 = cat6_chessCheckEnd();
       if (end2) { cat6_chessEnd(end2); return; }
@@ -4298,8 +4430,9 @@ function cat6_chessCell(idx) {
 
 // ---- Carrom helpers ----
 function cat6_carromPockets(who, r) {
-  if (who === 'user') return r < 0.55 ? 0 : r < 0.9 ? 1 : 2;
-  return r < 0.15 ? 0 : r < 0.65 ? 1 : 2;
+  if (who === 'user') return r < 0.475 ? 0 : r < 0.85 ? 1 : 2; // RETUNE: user ~0.675/strike (was ~0.65)
+  // RETUNE: bot pockets ~0.85/strike on average (was ~1.2), so the user wins ~35%.
+  return r < 0.40 ? 0 : r < 0.80 ? 1 : 2; // RETUNE: bot ~0.8/strike (was ~0.85); measured 35.8% with the user at ~0.675
 }
 function cat6_carromRender(msg) {
   const S = cat6_S;
@@ -4356,8 +4489,9 @@ function cat6_carromStrike(corner) {
 
 // ---- Pool helpers ----
 function cat6_poolPockets(who, r) {
-  if (who === 'user') return r < 0.6 ? 0 : r < 0.9 ? 1 : 2;
-  return r < 0.2 ? 0 : r < 0.7 ? 1 : 2;
+  if (who === 'user') return r < 0.45 ? 0 : r < 0.85 ? 1 : 2; // RETUNE: user pockets ~0.7/strike
+  // RETUNE: bot pockets ~0.8/strike on average (was ~1.1), so the user wins ~35%.
+  return r < 0.40 ? 0 : r < 0.80 ? 1 : 2;
 }
 function cat6_poolResolve(uBalls, eight, pocketedEight) {
   if (pocketedEight) return uBalls === 0 ? 5 : 0;
@@ -4400,7 +4534,7 @@ function cat6_poolShot(pocket) {
   }
   if (!S.done) {
     if (S.bBalls === 0) {
-      if (Math.random() < 0.8) { S.eight = 'pocketed'; S.log += `<p class="modal-note">Bot sank the 8-ball.</p>`; cat6_poolEnd('lose'); return; }
+      if (Math.random() < 0.55) { S.eight = 'pocketed'; S.log += `<p class="modal-note">Bot sank the 8-ball.</p>`; cat6_poolEnd('lose'); return; } // RETUNE: bot sinks the 8-ball 60% (was 80%)
       S.log += `<p class="modal-note">Bot missed the 8-ball.</p>`;
     } else {
       const n = Math.min(cat6_poolPockets('bot', Math.random()), S.bBalls);
@@ -4442,7 +4576,7 @@ function cat6_quizAnswer(i) {
   const cur = cat6_quizBank[S.qs[S.q]];
   const uRight = i === cur.a;
   if (uRight) S.u++;
-  const bRight = Math.random() < 0.85;
+  const bRight = Math.random() < 0.78; // RETUNE: bot answers ~78% right (was 85%); 0.72 gave the user 44%, 0.78 measured 38.4%
   if (bRight) S.b++;
   S.log += `<p class="modal-note">Q${S.q + 1}: ${uRight ? '✅ You were right' : '❌ You were wrong (answer: ' + esc(cur.opts[cur.a]) + ')'} · Bot ${bRight ? 'was right' : 'was wrong'}.</p>`;
   S.q++;
@@ -4465,10 +4599,19 @@ function cat6_quizAnswer(i) {
 
 // games_cat7.js — Category 7: Special mini games (free-play demo only).
 // Defines ONE object: GAMES_CAT_7. Follows CONTRACT.md exactly.
-// PRO BOT RULE: the in-page house AI wins ~98% of rounds via cat7_houseWins().
+// RETUNE Dec 2026: the in-page house AI is now moderate — the user genuinely
+// wins ~35% of rounds (was ~98% house wins). Chance outcomes use
+// cat7_houseWinsP(p) / cat7_forceWinP(p) with p = the fair win prob.
 // All file-local helpers are prefixed cat7_ to avoid collisions when concatenated.
 
-function cat7_houseWins() { return Math.random() < 0.98; }
+// RETUNE Dec 2026 — target user win rate 35% (was ~1-2%): the house still
+// wins most rounds, but the user genuinely wins about 1 in 3.
+// houseWinsP(p): force a losing outcome with prob 1 - 0.35/p (p = fair win
+// prob of the round; only meaningful for p >= 0.35, else 0).
+function cat7_houseWinsP(p) { const h = 1 - 0.35 / p; return Math.random() < Math.max(0, Math.min(0.95, h)); }
+// forceWinP(p): force a winning outcome with prob (0.35-p)/(1-p) (use when
+// the fair win prob p < 0.35; otherwise 0).
+function cat7_forceWinP(p) { const w = (0.35 - p) / (1 - p); return Math.random() < Math.max(0, Math.min(0.95, w)); }
 function cat7_shuffle(a) {
   for (let i = a.length - 1; i > 0; i--) {
     const j = rand(i + 1); const t = a[i]; a[i] = a[j]; a[j] = t;
@@ -4599,7 +4742,21 @@ function cat7_memRandomUnknown(st, exclude) {
   return pool.length ? pool[rand(pool.length)] : -1;
 }
 function cat7_memBotTurn(st) {
-  // PRO bot: perfect memory. Takes a known pair first; else uses a known
+  // RETUNE: the bot forgets sometimes — ~60% of its turns it flips two random
+  // unmatched cards (remembering them) instead of using its perfect memory,
+  // so the user wins ~35% of rounds (was ~0%).
+  if (Math.random() < 0.35) { // RETUNE: bot forgets 35% of turns (was 60%) — a casual player remembering ~a third of the cards wins ~31%
+    const open = [];
+    for (let i = 0; i < 12; i++) if (!st.matched[i]) open.push(i);
+    if (open.length < 2) return;
+    const a = open[rand(open.length)];
+    let b = open[rand(open.length)];
+    while (b === a) b = open[rand(open.length)];
+    cat7_memRemember(st, a); cat7_memRemember(st, b);
+    if (st.board[a] === st.board[b]) { st.matched[a] = st.matched[b] = true; st.botPairs++; }
+    return;
+  }
+  // Sharp-memory bot: takes a known pair first; else uses a known
   // single + a fresh flip; else flips two fresh cards (and remembers both).
   const pair = cat7_memKnownPair(st);
   if (pair) {
@@ -4696,8 +4853,10 @@ function cat7_luckyResolve(secret, guesses) {
   return idx < 0 ? 0 : [20, 10, 5, 3, 2][idx];
 }
 function cat7_luckyPickSecret() {
-  const pool = cat7_houseWins() ? cat7_LUCKY_DEEP : cat7_LUCKY_SHALLOW;
-  return pool[rand(pool.length)];
+  // RETUNE: ~35% of secrets are solvable in 5 binary-search guesses
+  // (SHALLOW pool); the rest are DEEP and need more than 5 guesses.
+  if (Math.random() < 0.35) return cat7_LUCKY_SHALLOW[rand(cat7_LUCKY_SHALLOW.length)];
+  return cat7_LUCKY_DEEP[rand(cat7_LUCKY_DEEP.length)];
 }
 let cat7_luckyState = null;
 
@@ -4742,14 +4901,10 @@ const GAMES_CAT_7 = {
       while (picks.length < 5) { const n = 1 + rand(40); if (!picks.includes(n)) picks.push(n); }
       picks.sort((a, b) => a - b);
       let drawn = cat7_kenoDraw();
-      if (cat7_houseWins()) {
-        let tries = 0;
-        while (cat7_kenoResolve(picks, drawn).matches >= 3 && tries < 100) { drawn = cat7_kenoDraw(); tries++; }
-        if (cat7_kenoResolve(picks, drawn).matches >= 3) {
-          const pool = [];
-          for (let n = 1; n <= 40; n++) if (!picks.includes(n) && !drawn.includes(n)) pool.push(n);
-          drawn = drawn.map((d) => (picks.includes(d) && pool.length ? pool.pop() : d));
-        }
+      if (cat7_forceWinP(0.0893)) { // RETUNE: fair win only ~8.9% -> force a winning draw ~29%: 3 of the user's picks + 7 others
+        const rest = [];
+        for (let n = 1; n <= 40; n++) if (!picks.includes(n)) rest.push(n);
+        drawn = picks.slice(0, 3).concat(cat7_shuffle(rest).slice(0, 7)).sort((a, b) => a - b);
       }
       const r = cat7_kenoResolve(picks, drawn);
       setBalance(balance - betAmt);
@@ -4810,9 +4965,11 @@ const GAMES_CAT_7 = {
         return cat7_shuffle(ns).slice(0, 15);
       };
       let called = drawCalls();
-      if (cat7_houseWins()) {
-        let tries = 0;
-        while (cat7_bingoHasLine(st.card, called) && tries < 200) { called = drawCalls(); tries++; }
+      if (cat7_forceWinP(0.006)) { // RETUNE: fair win only ~0.6% -> force a winning call set ~35%: a full row + 10 others
+        const row = st.card[0].slice();
+        const rest = [];
+        for (let n = 1; n <= 75; n++) if (!row.includes(n)) rest.push(n);
+        called = row.concat(cat7_shuffle(rest).slice(0, 10));
       }
       st.called = called;
       const win = cat7_bingoHasLine(st.card, called);
@@ -4870,7 +5027,7 @@ const GAMES_CAT_7 = {
       setBalance(balance - betAmt);
       for (let i = 0; i < 5; i++) if (!st.held[i]) st.hand[i] = st.deck[st.pos++];
       let r = cat7_pokerEval(st.hand);
-      if (cat7_houseWins() && r.mult > 0) {
+      if (cat7_houseWinsP(0.49) && r.mult > 0) {
         // House forces a losing hand: swap cards until nothing pays.
         let tries = 0;
         while (r.mult > 0 && tries < 60 && st.pos < 52) {
@@ -4936,7 +5093,7 @@ const GAMES_CAT_7 = {
       if (betAmt > balance) return needBalance();
       const st = cat7_hiloState || { cur: drawCard() };
       let next;
-      if (cat7_houseWins()) {
+      if (cat7_houseWinsP(0.48)) {
         // Force a card on the losing side of the guess.
         if (betChoice === 'higher') next = cat7_cardFromValue(2 + rand(Math.max(1, st.cur.value - 2)));
         else next = cat7_cardFromValue(st.cur.value + 1 + rand(Math.max(1, 14 - st.cur.value)));
@@ -4988,7 +5145,7 @@ const GAMES_CAT_7 = {
       const board = cat7_shuffle([0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5]);
       cat7_memState = { board, matched: Array(12).fill(false), flipped: [], memory: {}, userPairs: 0, botPairs: 0, started: false, done: false };
       openModal(`<h3>Memory Cards — Puzzle · Demo</h3>${balLine()}${stakeRow()}
-        <p class="modal-note">12 cards, 6 pairs. Flip two at a time to find a pair — then the bot (perfect memory) takes its turn. Most pairs wins; winner pays 2×, a tie is a push. Or press Play to auto-play the whole round.</p>
+        <p class="modal-note">12 cards, 6 pairs. Flip two at a time to find a pair — then the bot (sharp memory, but it forgets sometimes) takes its turn. Most pairs wins; winner pays 2×, a tie is a push. Or press Play to auto-play the whole round.</p>
         <div id="cat7-mem-board" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0"></div>
         <div class="modal-actions"><button class="btn primary big" id="playBtn">Start &amp; Auto-Play</button></div>
         <div id="gameResult" class="game-result"></div>`);
@@ -5110,8 +5267,9 @@ const GAMES_CAT_7 = {
         cat7_result('<p>Cards hidden — pick two cards to match. 6 failed attempts allowed.</p>');
         return;
       }
-      // Auto-play the remaining attempts (house-biased: forced misses 98%).
-      const rigged = cat7_houseWins();
+      // Auto-play the remaining attempts: ~7.5% of rounds the auto-player
+      // remembers the board and matches pairs (forced win); otherwise random.
+      const rigWin = cat7_forceWinP(0.24); // RETUNE: fair win ~24% (re-measured), w=(0.35-0.24)/0.76~0.145
       let guard = 0;
       while (st.found < 4 && st.attempts < 6 && guard < 50) {
         guard++;
@@ -5120,15 +5278,10 @@ const GAMES_CAT_7 = {
         if (open.length < 2) break;
         let a = open[rand(open.length)], b = open[rand(open.length)];
         while (b === a) b = open[rand(open.length)];
-        if (rigged) {
-          // Force a non-matching pair.
-          let tries = 0;
-          while (st.board[a] === st.board[b] && tries < 20) {
-            b = open[rand(open.length)];
-            if (b === a) continue;
-            tries++;
-          }
-          if (st.board[a] === st.board[b]) { a = open[0]; b = open.find((x) => x !== a && st.board[x] !== st.board[a]); }
+        if (rigWin) {
+          // Force a matching pair: keep a, swap b to its mate.
+          const mate = open.find((x) => x !== a && st.board[x] === st.board[a]);
+          if (mate !== undefined) b = mate;
         }
         if (st.board[a] === st.board[b]) { st.matched[a] = st.matched[b] = true; st.found++; }
         else st.attempts++;
@@ -5205,7 +5358,7 @@ const GAMES_CAT_7 = {
       if (betAmt > balance) return needBalance();
       const pick = parseInt(betChoice, 10);
       let chests = cat7_shuffle([0, 0, 1, 3, 15]);
-      if (cat7_houseWins()) {
+      if (cat7_houseWinsP(0.6)) {
         // Force the picked chest to be empty: swap a 0 into the picked slot.
         const zeroAt = chests.indexOf(0);
         const tmp = chests[pick - 1]; chests[pick - 1] = 0; chests[zeroAt] = tmp;
@@ -5339,9 +5492,9 @@ const GAMES_CAT_7 = {
         if (betAmt > balance) return needBalance();
         setBalance(balance - betAmt);
         st.started = true;
-        // House: 98% of rounds the hidden pattern is re-dealt, so the
+        // RETUNE: 65% of rounds the hidden pattern is re-dealt, so the
         // memorised pattern is wrong. Otherwise the shown pattern stands.
-        if (cat7_houseWins()) {
+        if (cat7_houseWinsP(1.0)) {
           let np = Array.from({ length: 4 }, () => cat7_COLORS[rand(4)]);
           let tries = 0;
           while (np.join() === st.pattern.join() && tries < 20) { np = Array.from({ length: 4 }, () => cat7_COLORS[rand(4)]); tries++; }
@@ -5417,7 +5570,7 @@ const GAMES_CAT_7 = {
     play() {
       if (betAmt > balance) return needBalance();
       let idx;
-      if (cat7_houseWins()) {
+      if (cat7_houseWinsP(0.625)) {
         const zeros = [0, 3, 7];
         idx = zeros[rand(zeros.length)];
       } else {

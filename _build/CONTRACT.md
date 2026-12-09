@@ -57,25 +57,32 @@ Rules for using them:
 - Do NOT touch localStorage, the sports feed, the bet slip, or the balance key directly.
   Only use `setBalance()`.
 
-## PRO BOT DIFFICULTY (user's explicit design — the user wins only ~1-2%)
+## BOT DIFFICULTY (retuned Dec 2026 — the user wins ~35% of rounds)
 
 The "bot" is ONLY the in-page JavaScript AI opponent (AI dealer / house / opponent) inside
 the game. There is NO external bot, no Telegram/Discord bot, no server. It is just code in
 the page that plays against the user.
 
+Target: the user wins ~35% of rounds (loses ~65%) — moderate and genuinely beatable,
+not the old ~1-2% pro-bot tuning.
+
 - Chance/prediction games (dice, wheel, coin flip, colour/number, crash, etc.): the outcome
-  must favour the house ~98-99%. Implement a helper in your file:
-  `function houseWins() { return Math.random() < 0.98; }`
-  In `play()`, when generating the random outcome, if `houseWins()` is true, FORCE an outcome
-  that loses for the user's pick; otherwise generate a fair random outcome. The user should
-  genuinely win only ~1-2% of rounds.
+  is tilted so the user wins ~35%. Implement helpers in your file:
+  `function houseWinsP(p) { const h = 1 - 0.35 / p; return Math.random() < Math.max(0, Math.min(0.95, h)); }`
+  `function forceWinP(p) { const w = (0.35 - p) / (1 - p); return Math.random() < Math.max(0, Math.min(0.95, w)); }`
+  where `p` is the round's fair win probability. In `play()`, when generating the random
+  outcome, if `forceWinP(p)` is true, FORCE a winning outcome for the user's pick;
+  else if `houseWinsP(p)` is true, FORCE a losing outcome; otherwise generate a fair
+  random outcome. (For p >= 0.35 forceWinP is 0; for p < 0.35 houseWinsP is 0, so the
+  two never conflict.) Games whose fair win rate is already near 35% need no rig at all.
 - Skill games (Chess, Poker, Rummy, Call Break, Blackjack, Teen Patti, etc.): the bot/AI
-  plays near-optimally — best available strategy, strong hand evaluation, correct odds play,
-  legal moves with tactics. The user should genuinely struggle to win. (You may also tilt
-  the draw/deal slightly in the bot's favour where the rules allow, but the AI itself must
-  be strong, not random.)
-- Do NOT make the bot dumb or random anywhere. The demo balance still works (the user can
-  keep playing with demo coins; the point is the bot wins almost every time).
+  plays at a moderate level — competent but genuinely beatable: e.g. Chess uses a shallow
+  search with regular blunder moves, Poker/Rummy/Call Break deal tilts are replaced by
+  occasional forced user round-wins in tournaments, Blackjack dealers follow house rules
+  with a fairer edge, and memory/quiz/carrom/pool bots are weakened from perfect play.
+  The user should genuinely win about 1 in 3 games.
+- Do NOT make the bot near-unbeatable (~1-2%) or a pushover (~50%). The demo balance still
+  works (the user can keep playing with demo coins; the point is a fair-feeling game).
 
 ## test() — deterministic engine test (REQUIRED, no randomness)
 
