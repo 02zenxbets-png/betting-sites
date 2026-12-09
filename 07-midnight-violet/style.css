@@ -70,10 +70,10 @@ button.odd:hover{background:var(--odd-hover);border-color:var(--accent)}
 
 /* casino */
 .casino{margin-top:26px}
-.casino-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.casino-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .casino-tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;transition:transform .12s,border-color .12s,box-shadow .12s}
 .casino-tile:hover{transform:translateY(-2px);border-color:var(--accent)}
-.tile-glyph{font-size:30px;line-height:1}
+.tile-logo{width:100%;height:auto;display:block;border-radius:10px}
 .tile-name{font-weight:800}
 .tile-tag{font-size:12px;color:var(--muted)}
 .foot{color:var(--muted);font-size:12px;margin-top:14px;line-height:1.6}
@@ -166,7 +166,7 @@ button.odd:hover{background:var(--odd-hover);border-color:var(--accent)}
 table.games{border:1px solid var(--line);box-shadow:0 1px 3px rgba(15,23,42,.06)}
 .casino-tile{box-shadow:0 1px 3px rgba(15,23,42,.08)}
 .casino-tile:hover{border-color:var(--accent);box-shadow:0 6px 18px rgba(67,56,202,.18)}
-.tile-glyph{width:56px;height:56px;display:flex;align-items:center;justify-content:center;background:#eef2ff;border-radius:50%}
+.tile-logo{width:100%;height:auto;display:block;border-radius:10px}
 .content-head{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
 
 /* slots reels (new core game) */

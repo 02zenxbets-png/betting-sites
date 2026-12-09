@@ -81,10 +81,10 @@ button.odd:hover{background:var(--odd-hover);border-color:var(--accent)}
 /* casino — rounded white cards, orange icon chip */
 .casino{margin:0 0 32px}
 .casino h2{display:flex;align-items:baseline;gap:10px}
-.casino-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+.casino-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
 .casino-tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;transition:transform .12s,border-color .12s,box-shadow .12s;box-shadow:0 2px 8px rgba(28,25,23,.06)}
 .casino-tile:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 8px 20px rgba(234,88,12,.14)}
-.tile-glyph{font-size:30px;line-height:1;color:var(--accent);background:var(--accent-soft);border-radius:50%;width:58px;height:58px;display:flex;align-items:center;justify-content:center}
+.tile-logo{width:100%;height:auto;display:block;border-radius:10px}
 .tile-name{font-weight:800}
 .tile-tag{font-size:12px;color:var(--muted)}
 .foot{color:var(--muted);font-size:12px;margin-top:14px;line-height:1.6}

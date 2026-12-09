@@ -83,10 +83,10 @@ button.odd:hover{background:var(--odd-hover);border-color:var(--accent);color:#f
 .casino{margin-bottom:28px;padding-bottom:24px;border-bottom:2px solid #111827}
 .casino h2{font-size:21px;color:#111827;text-transform:uppercase;letter-spacing:.5px}
 .casino h2::after{content:"";display:block;width:56px;height:3px;background:var(--accent);margin-top:6px}
-.casino-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.casino-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
 .casino-tile{background:#fff;border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--radius);padding:18px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;transition:transform .12s,box-shadow .12s;box-shadow:var(--shadow)}
 .casino-tile:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
-.tile-glyph{font-size:30px;line-height:1;color:var(--accent)}
+.tile-logo{width:100%;height:auto;display:block;border-radius:10px}
 .tile-name{font-weight:800;color:#111827}
 .tile-tag{font-size:12px;color:var(--muted)}
 .foot{color:var(--muted);font-size:12px;margin-top:14px;line-height:1.6}

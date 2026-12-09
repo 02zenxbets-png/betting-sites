@@ -72,10 +72,10 @@ button.odd:hover{background:var(--odd-hover);border-color:var(--accent-dark)}
 /* casino — flat minimal white tiles, slate top rule */
 .casino{margin:0 0 8px}
 .casino h2{font-size:20px;letter-spacing:.5px;border-bottom:2px solid var(--accent-dark);padding-bottom:8px}
-.casino-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.casino-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .casino-tile{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--radius);padding:16px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;transition:box-shadow .12s,border-color .12s}
 .casino-tile:hover{box-shadow:0 4px 12px rgba(15,23,42,.12);border-color:#94a3b8}
-.tile-glyph{font-size:30px;line-height:1}
+.tile-logo{width:100%;height:auto;display:block;border-radius:10px}
 .tile-name{font-weight:800}
 .tile-tag{font-size:12px;color:var(--muted)}
 .foot{color:var(--muted);font-size:12px;margin-top:14px;line-height:1.6}

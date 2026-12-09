@@ -373,8 +373,9 @@ function settle(stake, mult) {
 function renderCasino() {
   $('casinoGrid').innerHTML = SITE.games.map((g) => {
     const d = GAMES70[g].def;
+    const slug = g === 'poker' ? 'poker' : d.name.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
     return `<div class="casino-tile" data-game="${g}">
-      <span class="tile-glyph">${d.glyph}</span>
+      <img class="tile-logo" src="logos/${slug}.png" alt="${d.name}">
       <span class="tile-name">${d.name}</span>
       <span class="tile-tag">${d.tag} · Playable</span>
     </div>`;
@@ -436,6 +437,58 @@ $('resetBtn').addEventListener('click', () => {
 // admin credits coins only after verifying the Transaction ID.
 const UPI_ID = 'raushanhex@fam';
 const TELEGRAM_RELAY = 'https://live-games-cloudbet.vercel.app/api/telegram-webhook';
+const DEPOSIT_STATUS_URL = 'https://live-games-cloudbet.vercel.app/api/deposit-status';
+// ---- Deposit approval + credit (admin Telegram bot) --------------------------
+// Every Add Balance request gets a unique request code (e.g. RG-7K2P9Q).
+// The code goes to the admin's Telegram bot for THIS site; the admin taps
+// Approve and types the amount by hand. The approval is stored in a shared
+// sheet (via the Apps Script behind the relay). This page polls the status
+// endpoint for its pending codes and credits the balance when approved.
+// No login, no server of our own — the code is the link between the
+// player's browser and the admin's approval.
+const SITE_CODE = { 'Royal Gold': 'RG', 'Neon Nights': 'NN', 'Emerald Club': 'EC', 'Crimson Bet': 'CB', 'Ocean Blue': 'OB', 'Sunset Orange': 'SO', 'Midnight Violet': 'MV', 'Classic Green': 'CG', 'Silver Screen': 'SS', 'Turbo Red': 'TR' }[SITE.name] || 'BG';
+function genReqCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s = '';
+  try {
+    const buf = new Uint32Array(6);
+    if (window.crypto && window.crypto.getRandomValues) crypto.getRandomValues(buf);
+    else for (let i = 0; i < 6; i++) buf[i] = Math.floor(Math.random() * 4294967296);
+    for (let i = 0; i < 6; i++) s += chars[buf[i] % chars.length];
+  } catch { for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)]; }
+  return SITE_CODE + '-' + s;
+}
+function loadReqs() { try { return JSON.parse(localStorage.getItem(REQ_KEY) || '[]'); } catch { return []; } }
+function saveReqs(list) { try { localStorage.setItem(REQ_KEY, JSON.stringify(list)); } catch {} }
+// Poll the status endpoint for pending requests; credit approved ones.
+// Idempotent: a request is marked 'credited' BEFORE the balance is updated,
+// so a second poll (or a double-click) can never credit twice.
+async function checkPendingDeposits() {
+  const list = loadReqs();
+  const pending = list.filter((r) => r && r.status === 'pending' && r.code);
+  if (!pending.length) return { checked: 0, credited: 0 };
+  let credited = 0;
+  for (const req of pending) {
+    let st = null;
+    try {
+      const res = await fetch(DEPOSIT_STATUS_URL + '?code=' + encodeURIComponent(req.code) + '&_=' + Date.now());
+      if (res && res.ok) st = await res.json();
+    } catch {}
+    if (!st || typeof st.status !== 'string') continue;
+    if (st.status === 'approved') {
+      const amt = parseInt(st.amount, 10);
+      if (!amt || amt <= 0) continue;
+      req.status = 'credited'; req.creditAmount = amt; req.creditedAt = Date.now();
+      saveReqs(list); // mark FIRST so a re-run cannot double-credit
+      setBalance(balance + amt);
+      credited++;
+    } else if (st.status === 'rejected') {
+      req.status = 'rejected'; req.updatedAt = Date.now();
+      saveReqs(list);
+    }
+  }
+  return { checked: pending.length, credited };
+}
 const REQ_KEY = 'balance_requests_' + location.pathname.replace(/[^a-z0-9]/gi, '_');
 const UPI_AMOUNTS = [100, 200, 500];
 let upiAmt = 100;
@@ -464,10 +517,11 @@ function renderUpiQr(amt) {
   box.innerHTML = '<img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(url) + '" alt="UPI QR" width="200" height="200">';
 }
 function submitUpiRequest(amount, txnId) {
+  const code = genReqCode();
   try {
-    const list = JSON.parse(localStorage.getItem(REQ_KEY) || '[]');
-    list.push({ amount, txnId, time: Date.now(), status: 'pending' });
-    localStorage.setItem(REQ_KEY, JSON.stringify(list));
+    const list = loadReqs();
+    list.push({ code, amount, txnId, time: Date.now(), status: 'pending' });
+    saveReqs(list);
   } catch {}
   // Notify the admin on Telegram via the Live Games relay (fire-and-forget).
   // The relay forwards this JSON to the Apps Script, which sends it as a
@@ -477,6 +531,7 @@ function submitUpiRequest(amount, txnId) {
     fetch(TELEGRAM_RELAY, { method: 'POST', mode: 'no-cors',
       headers: { 'Content-Type': 'text/plain' },
       body: JSON.stringify({
+        Code: code,
         Site: SITE.name,
         Amount: '\u20b9' + amount,
         'Transaction ID': txnId,
@@ -484,7 +539,7 @@ function submitUpiRequest(amount, txnId) {
         Time: new Date().toLocaleString('en-IN')
       }) }).catch(() => {});
   } catch {}
-  return true;
+  return code;
 }
 function openAddBalance() {
   upiAmt = 100;
@@ -506,7 +561,7 @@ function openAddBalance() {
   <label class="upi-label" for="upiTxnInput">Transaction ID (UTR)</label>
   <input id="upiTxnInput" class="upi-input" type="text" placeholder="Payment ke baad wala Transaction ID / UTR" autocomplete="off">
   <p id="upiMsg" class="slip-msg"></p>
-  <div class="modal-actions"><button class="btn primary big" id="upiSendBtn">Send</button></div>
+  <div class="modal-actions"><button class="btn primary big" id="upiSendBtn">Send</button><button class="btn big" id="upiCheckBtn" type="button">Check Status</button></div>
   <p class="modal-note">Payment ke baad Transaction ID daalo — admin verify karke coins add karega. Balance turant nahi badhega.</p>`);
   renderUpiQr(upiAmt);
   document.querySelectorAll('#upiChips [data-upi-amt]').forEach((b) => b.addEventListener('click', () => {
@@ -533,10 +588,22 @@ function openAddBalance() {
     if (!upiAmt || upiAmt < 10) { if (m) m.textContent = 'Kam se kam \u20b910 ka amount set karo.'; return; }
     if (upiAmt > 100000) { if (m) m.textContent = 'Ek baar me zyada se zyada \u20b91,00,000.'; return; }
     if (!txn || txn.length < 6) { if (m) m.textContent = 'Payment ke baad wala Transaction ID daalo.'; return; }
-    submitUpiRequest(upiAmt, txn);
-    if (m) m.textContent = 'Request sent. Admin will verify the Transaction ID and add coins.';
+    const code = submitUpiRequest(upiAmt, txn);
+    if (m) m.textContent = 'Request sent! Request Code: ' + code + '. Admin approve karega to coins apne aap add ho jayenge — Check Status dabao ya page wapas kholo.';
     $('upiTxnInput').value = '';
   });
+  $('upiCheckBtn').addEventListener('click', async () => {
+    const m2 = $('upiMsg');
+    if (m2) m2.textContent = 'Status check kar rahe hain…';
+    const r = await checkPendingDeposits();
+    const m3 = $('upiMsg');
+    if (!m3) return;
+    if (r.credited > 0) m3.textContent = '✅ Coins add ho gaye! Balance: ' + fmt(balance) + '.';
+    else if (r.checked > 0) m3.textContent = 'Abhi pending hai — admin ne approve nahi kiya. Thodi der baad phir Check Status dabao.';
+    else m3.textContent = 'Koi pending request nahi hai.';
+  });
+  // Auto-check any pending requests when the modal opens (returning player).
+  checkPendingDeposits().catch(() => {});
 }
 $('addBalanceBtn').addEventListener('click', openAddBalance);
 document.querySelectorAll('[data-close]').forEach((b) =>
@@ -678,12 +745,34 @@ async function selfTest() {
     try { reqs = JSON.parse(localStorage.getItem(REQ_KEY) || '[]'); } catch {}
     ok('Add Balance UPI request recorded, balance still 0',
       reqs.length >= 1 && reqs[reqs.length - 1].amount === 500 && reqs[reqs.length - 1].txnId === 'TESTTXN123456' && balance === 0);
+    const lastReq = reqs[reqs.length - 1];
+    ok('request has a unique code (XX-XXXXXX)', /^[A-Z]{2}-[A-Z0-9]{6}$/.test(lastReq.code || ''));
+    ok('modal shows the request code', (($('upiMsg') || {}).textContent || '').includes(lastReq.code));
+    // Approval -> credit path, with fetch stubbed to the status endpoint.
+    const realFetch = window.fetch;
+    window.fetch = async (url) => ({ ok: true, json: async () => ({ code: lastReq.code, status: 'approved', amount: 500 }) });
+    const cr = await checkPendingDeposits();
+    ok('approved request credits balance once', cr.credited === 1 && balance === 500);
+    const cr2 = await checkPendingDeposits();
+    ok('second check does not double-credit', cr2.credited === 0 && balance === 500);
+    // Rejected request: no credit, marked rejected.
+    const rejList = loadReqs();
+    rejList.push({ code: 'RG-AAAAAA', amount: 200, txnId: 'REJTXN0001', time: Date.now(), status: 'pending' });
+    saveReqs(rejList);
+    window.fetch = async (url) => ({ ok: true, json: async () => ({ code: 'RG-AAAAAA', status: 'rejected', amount: 0 }) });
+    const cr3 = await checkPendingDeposits();
+    const rejAfter = loadReqs().find((r) => r.code === 'RG-AAAAAA');
+    ok('rejected request credits nothing', cr3.credited === 0 && balance === 500 && rejAfter && rejAfter.status === 'rejected');
+    window.fetch = realFetch;
+    setBalance(0);
     closeModal();
     // fund play for the remaining checks (test scaffolding only, not a top-up)
     setBalance(1500);
     // sports table renders (fallback or live)
     ok('sports rows rendered', document.querySelectorAll('#gamesBody tr').length >= 4);
     ok('casino tiles = ' + SITE.games.length, document.querySelectorAll('.casino-tile').length === SITE.games.length);
+    await Promise.all([...document.querySelectorAll('.tile-logo')].map((im) => im.complete ? Promise.resolve() : new Promise((res) => { im.addEventListener('load', res, { once: true }); im.addEventListener('error', res, { once: true }); })));
+    ok('tile logos all loaded', [...document.querySelectorAll('.tile-logo')].every((im) => im.complete && im.naturalWidth > 0));
     // sports bet: place + cancel = full refund
     const ev = lastEvents.find((e) => e.odds && e.odds.home != null);
     if (ev) {
@@ -738,6 +827,8 @@ function init() {
   }
   loadBalance();
   setBalance(balance);
+  // Credit any deposits the admin approved since the last visit.
+  checkPendingDeposits().catch(() => {});
   saveBets();
   renderMyBets();
   renderSportsList();
