@@ -177,3 +177,12 @@ table.games{border:1px solid var(--line)}
 .slots-reels span{width:64px;height:64px;display:flex;align-items:center;justify-content:center;background:var(--panel2);border:2px solid var(--accent);border-radius:12px;font-size:36px}
 
 .add-balance-btn{background:var(--accent);color:var(--accent-text);font-weight:700;border:0;border-radius:8px;padding:6px 12px;cursor:pointer}
+
+/* add balance — UPI */
+.upi-box{margin:12px 0;padding:14px;background:#f7f8fa;border:1px solid var(--line);border-radius:12px;text-align:center}
+.upi-qr{display:flex;justify-content:center;align-items:center;min-height:200px}
+.upi-qr img,.upi-qr canvas{border-radius:8px}
+.upi-pay{margin:10px 0 4px;font-size:14px}
+.upi-link{font-size:11px;color:var(--muted);word-break:break-all;margin:4px 0}
+.upi-label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+.upi-input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #d5d9de;background:#fff;color:var(--text);box-sizing:border-box}

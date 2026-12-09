@@ -429,31 +429,113 @@ $('resetBtn').addEventListener('click', () => {
   renderMyBets();
 });
 
-// ---- Add Balance: REQUEST flow -------------------------------------------
-// Player requests virtual balance; the admin gives the coins. This is NOT a
-// self-service top-up: tapping Request only records the request and shows a
-// confirmation. The balance is never credited here.
+// ---- Add Balance: UPI payment flow --------------------------------------
+// Player picks an amount, pays via UPI (QR or UPI ID), then pastes the
+// Transaction ID. The request is sent to the admin on Telegram via the Live
+// Games relay for verification. The balance is NEVER credited here — the
+// admin credits coins only after verifying the Transaction ID.
+const UPI_ID = 'raushanhex@fam';
+const TELEGRAM_RELAY = 'https://live-games-cloudbet.vercel.app/api/telegram-webhook';
 const REQ_KEY = 'balance_requests_' + location.pathname.replace(/[^a-z0-9]/gi, '_');
-const ADD_BALANCE_DEFAULT = 1500;
-function submitBalanceRequest(amount) {
+const UPI_AMOUNTS = [100, 200, 500];
+let upiAmt = 100;
+let upiQrObj = null;
+function upiUrl(amt) {
+  return 'upi://pay?pa=' + UPI_ID + '&pn=&am=' + amt + '&cu=INR';
+}
+function markUpiChip(amt) {
+  document.querySelectorAll('#upiChips [data-upi-amt]').forEach((b) =>
+    b.classList.toggle('sel', +b.dataset.upiAmt === amt));
+}
+function renderUpiQr(amt) {
+  const box = $('upiQrBox');
+  const link = $('upiLinkText');
+  if (!box) return;
+  if (!amt || amt < 1) { box.innerHTML = ''; upiQrObj = null; if (link) link.textContent = ''; return; }
+  const url = upiUrl(amt);
+  if (link) link.textContent = url;
+  try {
+    if (typeof QRCode !== 'undefined') {
+      if (upiQrObj) { upiQrObj.makeCode(url); }
+      else { upiQrObj = new QRCode(box, { text: url, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M }); }
+      return;
+    }
+  } catch {}
+  box.innerHTML = '<img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(url) + '" alt="UPI QR" width="200" height="200">';
+}
+function submitUpiRequest(amount, txnId) {
   try {
     const list = JSON.parse(localStorage.getItem(REQ_KEY) || '[]');
-    list.push({ amount, time: Date.now(), status: 'pending' });
+    list.push({ amount, txnId, time: Date.now(), status: 'pending' });
     localStorage.setItem(REQ_KEY, JSON.stringify(list));
+  } catch {}
+  // Notify the admin on Telegram via the Live Games relay (fire-and-forget).
+  // The relay forwards this JSON to the Apps Script, which sends it as a
+  // deposit-alert message to the admin chat. no-cors so the cross-origin
+  // POST goes through even though the relay sets no CORS headers.
+  try {
+    fetch(TELEGRAM_RELAY, { method: 'POST', mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({
+        Site: SITE.name,
+        Amount: '\u20b9' + amount,
+        'Transaction ID': txnId,
+        'UPI ID': UPI_ID,
+        Time: new Date().toLocaleString('en-IN')
+      }) }).catch(() => {});
   } catch {}
   return true;
 }
 function openAddBalance() {
+  upiAmt = 100;
+  upiQrObj = null;
   openModal(`<h3>Add Balance</h3>
-  <p class="modal-note">Your balance is <b>${fmt(balance)}</b>. Request virtual balance and the admin will add coins.</p>
-  <div class="bet-row">Amount: <input id="reqAmt" type="number" value="${ADD_BALANCE_DEFAULT}" min="100" step="100"></div>
-  <div class="modal-actions"><button class="btn primary big" id="reqSendBtn">Send Request</button></div>
-  <p id="reqMsg" class="modal-note"></p>`);
-  $('reqSendBtn').addEventListener('click', () => {
-    const amt = Math.max(100, parseInt(($('reqAmt') || {}).value, 10) || ADD_BALANCE_DEFAULT);
-    submitBalanceRequest(amt);
-    const m = $('reqMsg');
-    if (m) m.textContent = 'Request sent. Admin will add coins.';
+  <p class="modal-note">Your balance is <b>${fmt(balance)}</b>. Choose an amount, pay via UPI, then paste the Transaction ID — the admin will verify and add coins.</p>
+  <div class="bet-row" id="upiChips">
+    <button class="chip sel" data-upi-amt="100">\u20b9100</button>
+    <button class="chip" data-upi-amt="200">\u20b9200</button>
+    <button class="chip" data-upi-amt="500">\u20b9500</button>
+    <span>Custom \u20b9 <input id="upiCustom" class="stake-input" type="number" min="10" max="100000" placeholder="e.g. 500"></span>
+  </div>
+  <div class="upi-box">
+    <div id="upiQrBox" class="upi-qr"></div>
+    <p class="upi-pay">Pay to UPI ID: <b>raushanhex@fam</b> <button class="btn small" id="upiCopyBtn" type="button">Copy</button></p>
+    <p class="upi-link" id="upiLinkText"></p>
+    <p class="modal-note">QR scan karo ya UPI ID pe payment karo — amount wahi hoga jo upar set kiya hai.</p>
+  </div>
+  <label class="upi-label" for="upiTxnInput">Transaction ID (UTR)</label>
+  <input id="upiTxnInput" class="upi-input" type="text" placeholder="Payment ke baad wala Transaction ID / UTR" autocomplete="off">
+  <p id="upiMsg" class="slip-msg"></p>
+  <div class="modal-actions"><button class="btn primary big" id="upiSendBtn">Send</button></div>
+  <p class="modal-note">Payment ke baad Transaction ID daalo — admin verify karke coins add karega. Balance turant nahi badhega.</p>`);
+  renderUpiQr(upiAmt);
+  document.querySelectorAll('#upiChips [data-upi-amt]').forEach((b) => b.addEventListener('click', () => {
+    upiAmt = +b.dataset.upiAmt;
+    const c = $('upiCustom'); if (c) c.value = upiAmt;
+    markUpiChip(upiAmt);
+    renderUpiQr(upiAmt);
+  }));
+  const custom = $('upiCustom');
+  if (custom) custom.addEventListener('input', (e) => {
+    const v = parseInt(e.target.value, 10);
+    upiAmt = isNaN(v) ? 0 : v;
+    markUpiChip(upiAmt);
+    renderUpiQr(upiAmt);
+  });
+  const copyBtn = $('upiCopyBtn');
+  if (copyBtn) copyBtn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(UPI_ID); copyBtn.textContent = 'Copied!'; setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500); }
+    catch { const m = $('upiMsg'); if (m) m.textContent = 'UPI ID: ' + UPI_ID; }
+  });
+  $('upiSendBtn').addEventListener('click', () => {
+    const m = $('upiMsg');
+    const txn = (($('upiTxnInput') || {}).value || '').trim();
+    if (!upiAmt || upiAmt < 10) { if (m) m.textContent = 'Kam se kam \u20b910 ka amount set karo.'; return; }
+    if (upiAmt > 100000) { if (m) m.textContent = 'Ek baar me zyada se zyada \u20b91,00,000.'; return; }
+    if (!txn || txn.length < 6) { if (m) m.textContent = 'Payment ke baad wala Transaction ID daalo.'; return; }
+    submitUpiRequest(upiAmt, txn);
+    if (m) m.textContent = 'Request sent. Admin will verify the Transaction ID and add coins.';
+    $('upiTxnInput').value = '';
   });
 }
 $('addBalanceBtn').addEventListener('click', openAddBalance);
@@ -577,11 +659,26 @@ async function selfTest() {
     // balance starts at 0 (fresh key per path; reset first for determinism)
     setBalance(0);
     ok('balance starts 0', balance === 0);
-    // Add Balance is a REQUEST only: it records the request, never credits balance
-    submitBalanceRequest(1500);
+    // Add Balance is a UPI request: modal shows chips, UPI ID, QR, txn field, Send; submit never credits balance
+    openAddBalance();
+    const upiChips = document.querySelectorAll('#upiChips [data-upi-amt]');
+    const upiChipVals = Array.from(upiChips).map((c) => +c.dataset.upiAmt);
+    const hasUpiId = ($('modalBody') || {}).textContent.includes('raushanhex@fam');
+    const upiQrBox = $('upiQrBox');
+    const upiQrPresent = !!(upiQrBox && upiQrBox.querySelector('canvas, img'));
+    ok('Add Balance modal has chips 100/200/500 + UPI ID + QR + txn field + Send',
+      upiChips.length === 3 && upiChipVals.join(',') === '100,200,500' && hasUpiId && upiQrPresent && !!$('upiTxnInput') && !!$('upiSendBtn'));
+    const chip500 = document.querySelector('#upiChips [data-upi-amt="500"]');
+    if (chip500) chip500.click();
+    const qrAfter500 = ($('upiLinkText') || {}).textContent || '';
+    ok('QR updates with amount (upi link has am=500)', qrAfter500.includes('am=500') && qrAfter500.includes('raushanhex@fam'));
+    $('upiTxnInput').value = 'TESTTXN123456';
+    $('upiSendBtn').click();
     let reqs = [];
     try { reqs = JSON.parse(localStorage.getItem(REQ_KEY) || '[]'); } catch {}
-    ok('Add Balance request recorded, balance still 0', reqs.length >= 1 && reqs[reqs.length - 1].amount === 1500 && balance === 0);
+    ok('Add Balance UPI request recorded, balance still 0',
+      reqs.length >= 1 && reqs[reqs.length - 1].amount === 500 && reqs[reqs.length - 1].txnId === 'TESTTXN123456' && balance === 0);
+    closeModal();
     // fund play for the remaining checks (test scaffolding only, not a top-up)
     setBalance(1500);
     // sports table renders (fallback or live)
