@@ -1,0 +1,446 @@
+{
+ "games": {
+  "teen-patti": [
+   "Teen Patti",
+   1,
+   "S"
+  ],
+  "poker": [
+   "Poker Texas Hold'em",
+   1,
+   "S"
+  ],
+  "blackjack": [
+   "Blackjack",
+   1,
+   "S"
+  ],
+  "baccarat": [
+   "Baccarat",
+   1,
+   "S"
+  ],
+  "andar-bahar": [
+   "Andar Bahar",
+   1,
+   "A"
+  ],
+  "dragon-tiger": [
+   "Dragon Tiger",
+   1,
+   "S"
+  ],
+  "rummy": [
+   "Rummy",
+   1,
+   "A"
+  ],
+  "call-break": [
+   "Call Break",
+   1,
+   "A"
+  ],
+  "3card-poker": [
+   "3 Card Poker",
+   1,
+   "A"
+  ],
+  "casino-war": [
+   "Casino War",
+   1,
+   "B"
+  ],
+  "sic-bo": [
+   "Sic Bo",
+   2,
+   "A"
+  ],
+  "ludo-dice": [
+   "Ludo Dice Challenge",
+   2,
+   "B"
+  ],
+  "lucky-dice": [
+   "Lucky Dice",
+   2,
+   "B"
+  ],
+  "dice-duel": [
+   "Dice Duel",
+   2,
+   "A"
+  ],
+  "high-low": [
+   "High or Low",
+   2,
+   "B"
+  ],
+  "number-prediction": [
+   "Number Prediction",
+   2,
+   "B"
+  ],
+  "odd-even": [
+   "Odd or Even",
+   2,
+   "B"
+  ],
+  "lucky7": [
+   "Lucky 7",
+   2,
+   "B"
+  ],
+  "red-black": [
+   "Red or Black",
+   2,
+   "B"
+  ],
+  "wheel-fortune": [
+   "Wheel of Fortune",
+   2,
+   "B"
+  ],
+  "roulette": [
+   "Roulette",
+   3,
+   "S"
+  ],
+  "euro-roulette": [
+   "European Roulette",
+   3,
+   "A"
+  ],
+  "american-roulette": [
+   "American Roulette",
+   3,
+   "A"
+  ],
+  "color-wheel": [
+   "Color Wheel",
+   3,
+   "A"
+  ],
+  "prize-wheel": [
+   "Prize Wheel",
+   3,
+   "A"
+  ],
+  "lucky-spin": [
+   "Lucky Spin",
+   3,
+   "B"
+  ],
+  "number-wheel": [
+   "Number Wheel",
+   3,
+   "B"
+  ],
+  "fortune-wheel": [
+   "Fortune Wheel",
+   3,
+   "B"
+  ],
+  "mega-wheel": [
+   "Mega Wheel",
+   3,
+   "B"
+  ],
+  "spin-bottle": [
+   "Spin the Bottle",
+   3,
+   "B"
+  ],
+  "aviator": [
+   "Demo Aviator",
+   4,
+   "S"
+  ],
+  "jetx": [
+   "Demo JetX",
+   4,
+   "A"
+  ],
+  "spaceman": [
+   "Demo Spaceman",
+   4,
+   "A"
+  ],
+  "rocket-crash": [
+   "Rocket Crash",
+   4,
+   "A"
+  ],
+  "balloon-pop": [
+   "Balloon Pop",
+   4,
+   "A"
+  ],
+  "multiplier-challenge": [
+   "Multiplier Challenge",
+   4,
+   "A"
+  ],
+  "tower-climb": [
+   "Tower Climb",
+   4,
+   "A"
+  ],
+  "mines": [
+   "Mines",
+   4,
+   "S"
+  ],
+  "plinko": [
+   "Plinko",
+   4,
+   "S"
+  ],
+  "limbo": [
+   "Limbo",
+   4,
+   "A"
+  ],
+  "coin-flip": [
+   "Coin Flip",
+   5,
+   "B"
+  ],
+  "lucky-cards": [
+   "Lucky Cards",
+   5,
+   "A"
+  ],
+  "scratch-cards": [
+   "Scratch Cards",
+   5,
+   "A"
+  ],
+  "treasure-hunt": [
+   "Treasure Hunt",
+   5,
+   "A"
+  ],
+  "lucky-box": [
+   "Lucky Box",
+   5,
+   "A"
+  ],
+  "color-prediction": [
+   "Color Prediction",
+   5,
+   "A"
+  ],
+  "number-draw": [
+   "Number Draw",
+   5,
+   "A"
+  ],
+  "horse-racing": [
+   "Horse Racing Simulator",
+   5,
+   "S"
+  ],
+  "virtual-football": [
+   "Virtual Football Prediction",
+   5,
+   "A"
+  ],
+  "virtual-cricket": [
+   "Virtual Cricket Prediction",
+   5,
+   "S"
+  ],
+  "poker-tournament": [
+   "Poker Tournament",
+   6,
+   "S"
+  ],
+  "teen-patti-tournament": [
+   "Teen Patti Tournament",
+   6,
+   "S"
+  ],
+  "rummy-tournament": [
+   "Rummy Tournament",
+   6,
+   "A"
+  ],
+  "blackjack-tournament": [
+   "Blackjack Tournament",
+   6,
+   "A"
+  ],
+  "dice-tournament": [
+   "Dice Tournament",
+   6,
+   "A"
+  ],
+  "ludo-tournament": [
+   "Ludo Tournament",
+   6,
+   "S"
+  ],
+  "chess-tournament": [
+   "Chess Tournament",
+   6,
+   "S"
+  ],
+  "carrom-tournament": [
+   "Carrom Tournament",
+   6,
+   "S"
+  ],
+  "pool-tournament": [
+   "8 Ball Pool Tournament",
+   6,
+   "S"
+  ],
+  "quiz-challenge": [
+   "Quiz Challenge",
+   6,
+   "S"
+  ],
+  "keno": [
+   "Keno",
+   7,
+   "A"
+  ],
+  "bingo": [
+   "Bingo",
+   7,
+   "A"
+  ],
+  "video-poker": [
+   "Video Poker",
+   7,
+   "A"
+  ],
+  "hi-lo": [
+   "Hi-Lo Cards",
+   7,
+   "A"
+  ],
+  "memory-cards": [
+   "Memory Cards",
+   7,
+   "A"
+  ],
+  "match-cards": [
+   "Match the Cards",
+   7,
+   "B"
+  ],
+  "treasure-chest": [
+   "Treasure Chest",
+   7,
+   "B"
+  ],
+  "lucky-number": [
+   "Lucky Number Guess",
+   7,
+   "A"
+  ],
+  "color-match": [
+   "Color Match",
+   7,
+   "B"
+  ],
+  "spin-win": [
+   "Spin & Win",
+   7,
+   "A"
+  ]
+ },
+ "assign": {
+  "01-royal-gold": [
+   "euro-roulette",
+   "baccarat",
+   "red-black",
+   "sic-bo",
+   "dice-duel",
+   "blackjack",
+   "ludo-dice"
+  ],
+  "02-neon-nights": [
+   "coin-flip",
+   "3card-poker",
+   "mines",
+   "multiplier-challenge",
+   "andar-bahar",
+   "teen-patti-tournament",
+   "lucky7"
+  ],
+  "03-emerald-club": [
+   "carrom-tournament",
+   "lucky-dice",
+   "lucky-cards",
+   "blackjack-tournament",
+   "memory-cards",
+   "poker",
+   "color-match"
+  ],
+  "04-crimson-bet": [
+   "aviator",
+   "spin-win",
+   "lucky-number",
+   "number-prediction",
+   "call-break",
+   "prize-wheel",
+   "tower-climb"
+  ],
+  "05-ocean-blue": [
+   "keno",
+   "teen-patti",
+   "roulette",
+   "hi-lo",
+   "american-roulette",
+   "number-wheel",
+   "mega-wheel"
+  ],
+  "06-sunset-orange": [
+   "virtual-cricket",
+   "video-poker",
+   "rummy-tournament",
+   "spin-bottle",
+   "odd-even",
+   "quiz-challenge",
+   "treasure-hunt"
+  ],
+  "07-midnight-violet": [
+   "scratch-cards",
+   "bingo",
+   "dragon-tiger",
+   "rocket-crash",
+   "wheel-fortune",
+   "match-cards",
+   "pool-tournament"
+  ],
+  "08-classic-green": [
+   "color-wheel",
+   "lucky-box",
+   "color-prediction",
+   "fortune-wheel",
+   "plinko",
+   "rummy",
+   "number-draw"
+  ],
+  "09-silver-screen": [
+   "high-low",
+   "virtual-football",
+   "dice-tournament",
+   "lucky-spin",
+   "ludo-tournament",
+   "balloon-pop",
+   "chess-tournament"
+  ],
+  "10-turbo-red": [
+   "treasure-chest",
+   "limbo",
+   "horse-racing",
+   "spaceman",
+   "jetx",
+   "poker-tournament",
+   "casino-war"
+  ]
+ }
+}
