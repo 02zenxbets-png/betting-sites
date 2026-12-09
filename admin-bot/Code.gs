@@ -8,10 +8,13 @@
 // query, and this script picks the right token for that bot. Deposit
 // requests from the sites arrive here the same way (the site POSTs them to
 // the relay); the script stores them in a Google Sheet and sends the admin
-// an Approve/Reject message on THAT site's bot. The admin taps Approve,
-// types the amount by hand, and the sheet records the approval. The
-// player's site polls the status endpoint (Vercel api/deposit-status,
-// which reads this script's doGet) and credits the balance.
+// an Approve/Reject message on THAT site's bot. Win notifications from the
+// sites (action "win") are forwarded to the admin on that site's bot — the
+// winnings are already credited to the player's website balance by the site
+// itself; the message just tells the admin to pay the player out. The
+// admin taps Approve, types the amount by hand, and the sheet records the
+// approval. The player's site polls the status endpoint (Vercel
+// api/deposit-status, which reads this script's doGet) and credits the balance.
 //
 // TOKENS: never hardcode a token in this file. Put each bot token in
 // Script Properties (Project Settings > Script Properties):
@@ -249,6 +252,25 @@ function doPost(e) {
 
   // 1) Telegram update for one of the 10 betting bots (relay injects _bot).
   if (data._bot) { handleBettingUpdate(String(data._bot), data); return jsonOut({ ok: true }); }
+
+  // 2b) Win notification from a betting site (action "win") — the player's
+  // winnings were already credited to their website balance by the site
+  // itself; this just tells the admin on THAT site's bot so they can pay
+  // the player out on the UPI ID shown. No sheet row, no buttons.
+  if (data.action === "win" && data.Site) {
+    var wkey = SITE_KEY_BY_NAME[data.Site] || "";
+    var wtoken = wkey ? tokenFor(wkey) : "";
+    var wmsg = "🏆 WIN — " + data.Site + "\n" +
+      "Game: " + (data.Game || "") + "\n" +
+      "Bet Amount: " + (data["Bet Amount"] || "") + "\n" +
+      "Win Amount: " + (data["Win Amount"] || "") + "\n" +
+      "Player UPI ID: " + (data["Player UPI ID"] || "") + "\n" +
+      "Time: " + (data.Time || "") + "\n\n" +
+      "Winnings player ke website balance me add ho gaye hain — payout karna ho to upar wali UPI ID pe bhejo.";
+    if (wtoken) sendMsg(wtoken, ADMIN_CHAT_ID, wmsg);
+    else tg(legacyToken(), "sendMessage", { chat_id: LEGACY_CHAT_ID, text: wmsg + "\n\n(Bot token not set for this site.)" });
+    return jsonOut({ ok: true });
+  }
 
   // 2) Telegram update for the legacy Live Games bot (no _bot) — unchanged.
   if (data.message && data.message.chat) {
