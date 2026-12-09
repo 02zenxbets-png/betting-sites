@@ -95,9 +95,12 @@ function answerCb(token, cbId, text) {
 
 // ---------- Sheet (the shared store) ----------
 // Columns: code | site | siteKey | amountRequested | txnId | time | status |
-//          creditAmount | adminChat | messageId | updatedAt
+//          creditAmount | adminChat | messageId | updatedAt | amountPaid | payerUpi
+// (amountPaid / payerUpi are appended at the end so the status/credit/message
+// column indexes used by setStatus() do not move.)
 var HEADERS = ["code", "site", "siteKey", "amountRequested", "txnId", "time",
-               "status", "creditAmount", "adminChat", "messageId", "updatedAt"];
+               "status", "creditAmount", "adminChat", "messageId", "updatedAt",
+               "amountPaid", "payerUpi"];
 function getSheet() {
   var id = prop("SHEET_ID", "");
   var ss = null;
@@ -132,7 +135,8 @@ function storeRequest(d) {
   var now = new Date().toISOString();
   if (row > 0) return rowToObj(sheet, row); // already stored (retry) — keep the first
   sheet.appendRow([d.Code, d.Site, SITE_KEY_BY_NAME[d.Site] || "", d.Amount || "",
-    d["Transaction ID"] || "", d.Time || now, "pending", "", "", "", now]);
+    d["Transaction ID"] || "", d.Time || now, "pending", "", "", "", now,
+    d["Amount Paid"] || "", d["Player UPI ID"] || ""]);
   return { code: d.Code, status: "pending" };
 }
 function setStatus(code, status, creditAmount, messageId) {
@@ -272,7 +276,9 @@ function doPost(e) {
     var msgText = "💰 New Add Balance request — " + data.Site + "\n" +
       "Request Code: " + data.Code + "\n" +
       "Amount: " + (data.Amount || "") + "\n" +
+      "Amount Paid: " + (data["Amount Paid"] || "") + "\n" +
       "Transaction ID: " + (data["Transaction ID"] || "") + "\n" +
+      "Player UPI ID: " + (data["Player UPI ID"] || "") + "\n" +
       "UPI ID: " + (data["UPI ID"] || "") + "\n" +
       "Time: " + (data.Time || "") + "\n\n" +
       "Approve dabao, phir amount type karo — coins player ke balance me add ho jayenge.";
