@@ -240,8 +240,8 @@ function openSlip(ev, outcome) {
     <h3>Place Bet <span class="panel-sub">free play</span></h3>
     <p class="slip-match"><b>${esc(ev.home)} v ${esc(ev.away)}</b><span class="comp">${esc(ev.competition || '')}${ev.sport ? ' · ' + esc(ev.sport) : ''}</span></p>
     <p class="slip-pick">Back: <b>${esc(selectionName(ev, outcome))}</b> @ <b class="slip-odds">${Number(odds).toFixed(2)}</b></p>
-    <div class="bet-row">Stake: ${[10, 50, 100, 500].map((a) => `<button class="chip ${slipStake === a ? 'sel' : ''}" data-stake="${a}">${a}</button>`).join('')}
-      <input id="slipStakeInput" class="stake-input" type="number" min="1" value="50">
+    <div class="bet-row">Stake: ${[50, 100, 500].map((a) => `<button class="chip ${slipStake === a ? 'sel' : ''}" data-stake="${a}">${a}</button>`).join('')}
+      <input id="slipStakeInput" class="stake-input" type="number" min="50" value="50">
     </div>
     <p class="slip-payout">Payout if it wins: <b id="slipPayout">${fmt(50 * odds)}</b> (Balance: <span id="slipBalance">${fmt(balance)}</span>)</p>
     <div id="slipMsg" class="slip-msg"></div>
@@ -258,7 +258,7 @@ function refreshSlipPayout() {
 function placeBet() {
   const msg = $('slipMsg');
   if (!slipEvent) return;
-  if (!slipStake || slipStake < 1) { msg.textContent = 'Stake must be at least 1.'; return; }
+  if (!slipStake || slipStake < 50) { msg.textContent = 'Stake must be at least 50.'; return; }
   if (slipStake > balance) { msg.textContent = 'Balance is low — tap Add Balance to request coins, or pick a smaller stake.'; return; }
   const odds = slipEvent.odds[slipOutcome];
   setBalance(balance - slipStake);
@@ -334,7 +334,7 @@ let crashTimer = null, crashState = null;
 let minesState = null;
 
 function betButtons() {
-  return [10, 50, 100, 500].map((a) =>
+  return [50, 100, 500].map((a) =>
     `<button class="chip ${betAmt === a ? 'sel' : ''}" data-amt="${a}">${a}</button>`).join('');
 }
 function openModal(html) {
@@ -806,6 +806,13 @@ async function selfTest() {
     if (ev) {
       const before = balance;
       openSlip(ev, 'home');
+      const slipChipVals = Array.from(document.querySelectorAll('[data-stake]')).map((c) => +c.dataset.stake);
+      ok('bet slip chips are 50/100/500, no 10 chip', slipChipVals.join(',') === '50,100,500');
+      ok('slip stake input min is 50', ($('slipStakeInput') || {}).min === '50');
+      ok('game bet buttons are 50/100/500, no 10', !betButtons().includes('data-amt="10"') && betButtons().includes('data-amt="50"') && betButtons().includes('data-amt="100"') && betButtons().includes('data-amt="500"'));
+      slipStake = 10;
+      placeBet();
+      ok('stake below 50 rejected, no bet placed', myBets.length === 0 && balance === before);
       slipStake = 50;
       placeBet();
       ok('sports bet deducts stake', balance === before - 50 && myBets.length === 1);
