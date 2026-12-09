@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Midnight Violet — Free-Play Sports &amp; Casino Demo</title>
+<title>Midnight Violet — Free-Play Sports &amp; Casino</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,9 +11,9 @@
   <div class="logo" id="siteLogo">SITE<span>NAME</span></div>
   <input id="searchInput" class="search" type="search" placeholder="Search teams, games…">
   <div class="top-right">
-    <span class="demo-badge">DEMO · FREE PLAY</span>
-    <span>Balance: <b id="balance">1500</b></span>
-    <button id="resetBtn" class="reset-btn" title="Reset demo balance to 1500">Reset Demo</button>
+    <span>Balance: <b id="balance">0</b></span>
+    <button id="addBalanceBtn" class="add-balance-btn">Add Balance</button>
+    <button id="resetBtn" class="reset-btn" title="Reset balance to 0">Reset</button>
     <button id="myBetsBtn" class="mybets-btn">My Bets (<span id="myBetsCount">0</span>)</button>
   </div>
 </header>
@@ -33,14 +33,14 @@
     <div id="casinoList" class="sport-list"></div>
     <div class="side-section">Sports</div>
     <div id="sportList" class="sport-list"></div>
-    <div class="side-note" id="sideNote">Free-play demo. No real money involved. Demo balance 1500.</div>
+    <div class="side-note" id="sideNote">Free play. No real money involved. Balance starts at 0 — tap Add Balance to request coins.</div>
   </aside>
 
   <main class="content">
     <section id="casinoSection" class="casino">
-      <h2>Our Casino <span class="panel-sub">free-play demo</span></h2>
+      <h2>Our Casino <span class="panel-sub">free play</span></h2>
       <div id="casinoGrid" class="casino-grid"></div>
-      <div class="foot">Casino games are free-play demos with a 1500 demo balance. No real money involved.</div>
+      <div class="foot">Casino games are free play. No real money involved.</div>
     </section>
 
     <div id="highlightStrip" class="highlight-strip"></div>
@@ -59,7 +59,7 @@
       </tbody>
     </table>
 
-    <div class="foot">Free-play demo site. Sports odds come from the Cloudbet public feed when reachable, otherwise demo fixtures are shown and labelled as demo. Bets stay OPEN here because the free feed has no results data to settle them; cancel any bet to refund its stake.</div>
+    <div class="foot">Free-play site. Sports odds come from the Cloudbet public feed when reachable, otherwise fixtures are shown. Bets stay OPEN here because the free feed has no results data to settle them; cancel any bet to refund its stake.</div>
   </main>
 </div>
 
@@ -77,7 +77,7 @@
 
 <div id="myBetsPanel" class="side-panel" hidden>
   <button class="panel-close" data-close="myBetsPanel">✕</button>
-  <h3>My Bets <span class="panel-sub">demo — free play</span></h3>
+  <h3>My Bets <span class="panel-sub">free play</span></h3>
   <div id="myBetsBody"></div>
 </div>
 

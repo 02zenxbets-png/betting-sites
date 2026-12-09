@@ -23,7 +23,6 @@ h3{font-size:17px;margin:0 0 10px}
 .search{flex:1;min-width:140px;max-width:420px;padding:8px 12px;border-radius:20px;border:1px solid var(--line);background:#fff;color:var(--text);outline:none}
 .search:focus{border-color:var(--accent)}
 .top-right{display:flex;align-items:center;gap:10px;margin-left:auto;flex-wrap:wrap}
-.demo-badge{background:var(--accent);color:var(--accent-text);font-weight:800;font-size:11px;padding:3px 8px;border-radius:20px;letter-spacing:.5px}
 .reset-btn,.mybets-btn{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:20px;padding:7px 12px;font-size:13px}
 .reset-btn:hover,.mybets-btn:hover{border-color:var(--accent)}
 
@@ -151,7 +150,6 @@ button.odd:hover{background:var(--odd-hover);border-color:var(--accent)}
 .topbar{background:linear-gradient(90deg,#312e81,#4338ca);border-bottom:none;color:#fff;box-shadow:0 1px 6px rgba(49,46,129,.35)}
 .logo{color:#fff}
 .logo span{color:#c7d2fe}
-.demo-badge{background:#fff;color:#3730a3}
 .reset-btn,.mybets-btn{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)}
 .reset-btn:hover,.mybets-btn:hover{border-color:#fff;background:rgba(255,255,255,.22)}
 .search{border-color:#dbe2ea}
@@ -174,3 +172,5 @@ table.games{border:1px solid var(--line);box-shadow:0 1px 3px rgba(15,23,42,.06)
 /* slots reels (new core game) */
 .slots-reels{display:flex;gap:10px;justify-content:center;margin:10px 0}
 .slots-reels span{width:64px;height:64px;display:flex;align-items:center;justify-content:center;background:var(--panel2);border:2px solid var(--accent);border-radius:12px;font-size:36px}
+
+.add-balance-btn{background:var(--accent);color:var(--accent-text);font-weight:700;border:0;border-radius:8px;padding:6px 12px;cursor:pointer}

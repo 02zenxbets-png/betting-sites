@@ -1,4 +1,4 @@
-// games_cat1a.js — Category 1A: casino & card games (free-play demo only).
+// games_cat1a.js — Category 1A: casino & card games (free-play only).
 // RETUNE Dec 2026: the in-page JS AI dealer/house is now moderate — the user
 // genuinely wins ~35% of rounds (was ~1-2%). Chance outcomes use
 // cat1a_houseWinsP(p) / cat1a_forceWinP(p); skill games use fair deals.
@@ -71,7 +71,7 @@ GAMES_CAT_1A['teen-patti'] = {
   def: { name: 'Teen Patti', tag: 'Cards', glyph: '♠' },
   modal() {
     betChoice = null;
-    openModal(`<h3>Teen Patti — Cards · Demo</h3>${balLine()}${stakeRow()}
+    openModal(`<h3>Teen Patti — Cards</h3>${balLine()}${stakeRow()}
       <div class="choice-row">
         <button class="btn choice" data-pick="player">Player · pays 1.9×</button>
         <button class="btn choice" data-pick="dealer">Dealer · pays 1.9×</button>
@@ -183,7 +183,7 @@ GAMES_CAT_1A['poker'] = {
   def: { name: 'Poker Texas Hold\'em', tag: 'Cards', glyph: '♥' },
   modal() {
     betChoice = null;
-    openModal(`<h3>Poker Texas Hold'em — Cards · Demo</h3>${balLine()}${stakeRow()}
+    openModal(`<h3>Poker Texas Hold'em — Cards</h3>${balLine()}${stakeRow()}
       <p class="modal-note">You get 2 hole cards, 5 community cards, dealer gets 2 hole cards. Best 5-card hand wins — you bet on your own hand · pays 2×.</p>
       <div class="modal-actions"><button class="btn primary big" id="playBtn">Deal Cards</button></div>
       <div id="gameResult" class="game-result"></div>`);
@@ -289,7 +289,7 @@ GAMES_CAT_1A['blackjack'] = {
   def: { name: 'Blackjack', tag: 'Cards', glyph: '♠' },
   modal() {
     betChoice = null; cat1a_bj = null;
-    openModal(`<h3>Blackjack — Cards · Demo</h3>${balLine()}${stakeRow()}
+    openModal(`<h3>Blackjack — Cards</h3>${balLine()}${stakeRow()}
       <p class="modal-note">Beat the dealer to 21. Dealer hits to 17. Blackjack pays 2.5×, normal win pays 2×, push refunds.</p>
       <div class="modal-actions"><button class="btn primary big" id="playBtn">Deal</button></div>
       <div id="gameResult" class="game-result"></div>`);
@@ -395,7 +395,7 @@ GAMES_CAT_1A['baccarat'] = {
   def: { name: 'Baccarat', tag: 'Cards', glyph: '♦' },
   modal() {
     betChoice = null;
-    openModal(`<h3>Baccarat — Cards · Demo</h3>${balLine()}${stakeRow()}
+    openModal(`<h3>Baccarat — Cards</h3>${balLine()}${stakeRow()}
       <div class="choice-row">
         <button class="btn choice" data-pick="player">Player · pays 1.95×</button>
         <button class="btn choice" data-pick="banker">Banker · pays 1.95×</button>
@@ -479,7 +479,7 @@ GAMES_CAT_1A['andar-bahar'] = {
   def: { name: 'Andar Bahar', tag: 'Cards', glyph: '♣' },
   modal() {
     betChoice = null;
-    openModal(`<h3>Andar Bahar — Cards · Demo</h3>${balLine()}${stakeRow()}
+    openModal(`<h3>Andar Bahar — Cards</h3>${balLine()}${stakeRow()}
       <div class="choice-row">
         <button class="btn choice" data-pick="andar">Andar · pays 1.9×</button>
         <button class="btn choice" data-pick="bahar">Bahar · pays 1.9×</button>
@@ -537,7 +537,7 @@ GAMES_CAT_1A['andar-bahar'] = {
   uiPick: '[data-pick="andar"]'
 };
 
-// GAMES_CAT_1B — casino & card games (free-play demo only).
+// GAMES_CAT_1B — casino & card games (free-play only).
 // The "bot" is ONLY the in-page JS AI opponent (house/dealer). No external bot.
 // RETUNE Dec 2026: moderate house AI — the user wins ~35% of rounds.
 // RETUNE Dec 2026: moderate AI — the user genuinely wins ~35% of rounds.
@@ -565,7 +565,7 @@ const GAMES_CAT_1B = {
   def: { name: 'Dragon Tiger', tag: 'Cards', glyph: '♥' },
   modal() {
     betChoice = null;
-    openModal(`<h3>Dragon Tiger — Cards · Demo</h3>${balLine()}${stakeRow()}
+    openModal(`<h3>Dragon Tiger — Cards</h3>${balLine()}${stakeRow()}
       <p class="modal-note">One card each to Dragon and Tiger. Higher card wins; a tie loses side bets.</p>
       <div class="choice-row">
         <button class="btn choice" data-pick="dragon">Dragon · pays 1.8×</button>
@@ -614,7 +614,7 @@ const GAMES_CAT_1B = {
   def: { name: 'Rummy', tag: 'Cards', glyph: '♠' },
   modal() {
     betChoice = null;
-    openModal(`<h3>Rummy — Cards · Demo</h3>${balLine()}${stakeRow()}
+    openModal(`<h3>Rummy — Cards</h3>${balLine()}${stakeRow()}
       <p class="modal-note">Simplified Rummy: you and the AI each get 10 cards. Best melds win — sequences of 3+ in one suit, sets of 3+ of a rank. Higher meld score wins; equal scores push. Pays 1.9×.</p>
       <div class="modal-actions"><button class="btn primary big" id="playBtn">Deal &amp; Play Melds</button></div>
       <div id="gameResult" class="game-result"></div>`);
@@ -655,7 +655,7 @@ const GAMES_CAT_1B = {
   def: { name: 'Call Break', tag: 'Cards', glyph: '♣' },
   modal() {
     betChoice = null;
-    openModal(`<h3>Call Break — Cards · Demo</h3>${balLine()}${stakeRow()}
+    openModal(`<h3>Call Break — Cards</h3>${balLine()}${stakeRow()}
       <p class="modal-note">Simplified Call Break: bid the tricks you'll win (1–5), then 5 tricks play automatically against 3 AI players. Spades are trump; highest card of the led suit wins the trick. Meet your bid AND take the most tricks to win. Pays 2×.</p>
       <div class="choice-row">
         <button class="btn choice" data-pick="1">Bid 1</button>
@@ -718,7 +718,7 @@ const GAMES_CAT_1B = {
   def: { name: '3 Card Poker', tag: 'Cards', glyph: '♦' },
   modal() {
     betChoice = null;
-    openModal(`<h3>3 Card Poker — Cards · Demo</h3>${balLine()}${stakeRow()}
+    openModal(`<h3>3 Card Poker — Cards</h3>${balLine()}${stakeRow()}
       <p class="modal-note">You get 3 cards. Hand strength decides the payout — Pair 2×, Flush 3×, Straight 4×, Straight Flush 10×, Trail (three of a kind) 20×. High Card loses.</p>
       <div class="modal-actions"><button class="btn primary big" id="playBtn">Deal 3 Cards</button></div>
       <div id="gameResult" class="game-result"></div>`);
@@ -755,7 +755,7 @@ const GAMES_CAT_1B = {
   def: { name: 'Casino War', tag: 'Cards', glyph: '⚔' },
   modal() {
     betChoice = null;
-    openModal(`<h3>Casino War — Cards · Demo</h3>${balLine()}${stakeRow()}
+    openModal(`<h3>Casino War — Cards</h3>${balLine()}${stakeRow()}
       <p class="modal-note">One card each, you vs the dealer. Higher card wins and pays 1.9×. On a tie you go to war — draw again, higher card wins and pays 3×; a second tie pushes your stake back.</p>
       <div class="modal-actions"><button class="btn primary big" id="playBtn">Deal Cards</button></div>
       <div id="gameResult" class="game-result"></div>`);
@@ -932,7 +932,7 @@ function cat1b_cwResolve(user, dealer, warUser, warDealer) {
   return { result: 'war-tie', mult: 1, win: false, push: true };
 }
 
-// games_cat2.js — Category 2: Dice & Number games (free-play demo only).
+// games_cat2.js — Category 2: Dice & Number games (free-play only).
 // Defines ONE object: GAMES_CAT_2. No external libraries, no network, no login.
 // RETUNE Dec 2026: the in-page JS house AI is now moderate — the user
 // genuinely wins ~35% of rounds (was ~1-2%). Chance outcomes use
@@ -989,7 +989,7 @@ const GAMES_CAT_2 = {
     betChoice = null;
     const totals = [];
     for (let t = 4; t <= 17; t++) totals.push('<button class="btn choice" data-pick="total-' + t + '">' + t + '</button>');
-    openModal('<h3>Sic Bo — Dice · Demo</h3>' + balLine() + stakeRow() +
+    openModal('<h3>Sic Bo — Dice</h3>' + balLine() + stakeRow() +
       '<p class="modal-note">Three dice. Pick a total (pays 4–50×), Big 11–17 (1.9×), Small 4–10 (1.9×) or a single number (3× if it shows on any die).</p>' +
       '<div class="choice-row">' + totals.join('') + '</div>' +
       '<div class="choice-row"><button class="btn choice" data-pick="big">Big 11–17 · 1.9×</button>' +
@@ -1039,7 +1039,7 @@ const GAMES_CAT_2 = {
   modal() {
     betChoice = null;
     cat2_ludoState = null;
-    openModal('<h3>Ludo Dice Challenge — Dice · Demo</h3>' + balLine() + stakeRow() +
+    openModal('<h3>Ludo Dice Challenge — Dice</h3>' + balLine() + stakeRow() +
       '<p class="modal-note">Mission: roll 5 dice and score <b>18 or more</b> to win 2×. Roll one die at a time, or roll all 5 at once.</p>' +
       '<div class="dice" id="cat2LudoRolls"><span>–</span><span>–</span><span>–</span><span>–</span><span>–</span></div>' +
       '<div class="modal-actions"><button class="btn" data-action="roll">Roll One Die</button>' +
@@ -1119,7 +1119,7 @@ const GAMES_CAT_2 = {
   uiPick: '[data-num="3"]',
   modal() {
     betChoice = null;
-    openModal('<h3>Lucky Dice — Dice · Demo</h3>' + balLine() + stakeRow() +
+    openModal('<h3>Lucky Dice — Dice</h3>' + balLine() + stakeRow() +
       '<p class="modal-note">Pick a number 1–6. If the die matches it, you win 5×.</p>' +
       '<div class="choice-row">' + [1, 2, 3, 4, 5, 6].map((n) => '<button class="btn choice" data-num="' + n + '">' + n + '</button>').join('') + '</div>' +
       '<div class="modal-actions"><button class="btn primary big" id="playBtn">Roll the Die</button></div>' +
@@ -1153,7 +1153,7 @@ const GAMES_CAT_2 = {
   def: { name: 'Dice Duel', tag: 'Dice', glyph: '⚄' },
   modal() {
     betChoice = null;
-    openModal('<h3>Dice Duel — Dice · Demo</h3>' + balLine() + stakeRow() +
+    openModal('<h3>Dice Duel — Dice</h3>' + balLine() + stakeRow() +
       '<p class="modal-note">You and the house bot each roll 2 dice. Higher total wins 1.9×. A tie is a push — your stake is returned.</p>' +
       '<div class="modal-actions"><button class="btn primary big" id="playBtn">Roll Dice</button></div>' +
       '<div id="gameResult" class="game-result"></div>');
@@ -1201,7 +1201,7 @@ const GAMES_CAT_2 = {
   modal() {
     betChoice = null;
     cat2_highLowCurrent = 2 + rand(98); // 2..99, so both directions can lose
-    openModal('<h3>High or Low — Numbers · Demo</h3>' + balLine() + stakeRow() +
+    openModal('<h3>High or Low — Numbers</h3>' + balLine() + stakeRow() +
       '<p class="modal-note">Current number: <b id="cat2HighLowNow">' + cat2_highLowCurrent + '</b>. Guess whether the next number (1–100) is higher or lower. Correct pays 1.9×. Equal is a push.</p>' +
       '<div class="choice-row"><button class="btn choice" data-pick="higher">Higher · 1.9×</button>' +
       '<button class="btn choice" data-pick="lower">Lower · 1.9×</button></div>' +
@@ -1247,7 +1247,7 @@ const GAMES_CAT_2 = {
   uiPick: '[data-num="7"]',
   modal() {
     betChoice = null;
-    openModal('<h3>Number Prediction — Numbers · Demo</h3>' + balLine() + stakeRow() +
+    openModal('<h3>Number Prediction — Numbers</h3>' + balLine() + stakeRow() +
       '<p class="modal-note">Pick a number 1–10. An exact match with the draw pays 8×.</p>' +
       '<div class="choice-row">' + Array.from({ length: 10 }, (_, i) => i + 1).map((n) => '<button class="btn choice" data-num="' + n + '">' + n + '</button>').join('') + '</div>' +
       '<div class="modal-actions"><button class="btn primary big" id="playBtn">Draw a Number</button></div>' +
@@ -1281,7 +1281,7 @@ const GAMES_CAT_2 = {
   uiPick: '[data-pick="odd"]',
   modal() {
     betChoice = null;
-    openModal('<h3>Odd or Even — Numbers · Demo</h3>' + balLine() + stakeRow() +
+    openModal('<h3>Odd or Even — Numbers</h3>' + balLine() + stakeRow() +
       '<p class="modal-note">Pick Odd or Even. A number 1–100 is drawn. Correct pays 1.9×.</p>' +
       '<div class="choice-row"><button class="btn choice" data-pick="odd">Odd · 1.9×</button>' +
       '<button class="btn choice" data-pick="even">Even · 1.9×</button></div>' +
@@ -1321,7 +1321,7 @@ const GAMES_CAT_2 = {
   uiPick: '[data-pick="seven"]',
   modal() {
     betChoice = null;
-    openModal('<h3>Lucky 7 — Dice · Demo</h3>' + balLine() + stakeRow() +
+    openModal('<h3>Lucky 7 — Dice</h3>' + balLine() + stakeRow() +
       '<div class="choice-row">' +
       '<button class="btn choice" data-pick="down">7 Down (2–6) · pays 1.8×</button>' +
       '<button class="btn choice" data-pick="seven">Lucky 7 · pays 4×</button>' +
@@ -1367,7 +1367,7 @@ const GAMES_CAT_2 = {
   uiPick: '[data-pick="red"]',
   modal() {
     betChoice = null;
-    openModal('<h3>Red or Black — Colors · Demo</h3>' + balLine() + stakeRow() +
+    openModal('<h3>Red or Black — Colors</h3>' + balLine() + stakeRow() +
       '<p class="modal-note">Pick a colour. The house reveals one — a match pays 1.9×.</p>' +
       '<div class="choice-row"><button class="btn choice" data-pick="red">🔴 Red · 1.9×</button>' +
       '<button class="btn choice" data-pick="black">⚫ Black · 1.9×</button></div>' +
@@ -1402,7 +1402,7 @@ const GAMES_CAT_2 = {
   modal() {
     betChoice = null;
     if (cat2_wheelTimer) { clearInterval(cat2_wheelTimer); cat2_wheelTimer = null; }
-    openModal('<h3>Wheel of Fortune — Wheel · Demo</h3>' + balLine() + stakeRow() +
+    openModal('<h3>Wheel of Fortune — Wheel</h3>' + balLine() + stakeRow() +
       '<p class="modal-note">Spin the wheel — land on a multiplier. 0× means you lose the stake. Top prize 5×.</p>' +
       '<div class="crash-box"><div class="crash-mult" id="cat2WheelFace">◉</div>' +
       '<p class="modal-note">' + cat2_WHEEL_SEGMENTS.map((s) => s + '×').join(' · ') + '</p></div>' +
@@ -1505,7 +1505,7 @@ function cat2_wheelResolve(seg) {
   return { seg, mult: seg, win: seg > 0 };
 }
 
-// games_cat3.js — Category 3: Spin & Wheel games (10 games, free-play demo only).
+// games_cat3.js — Category 3: Spin & Wheel games (10 games, free-play only).
 // Interface per ~/workspace/betting-sites/_build/CONTRACT.md.
 // All file-local helpers are prefixed cat3_ to avoid collisions when concatenated.
 
@@ -1696,7 +1696,7 @@ const GAMES_CAT_3 = {
   'roulette': {
     def: { name: 'Roulette', tag: 'Wheel', glyph: '●' },
     modal() {
-      cat3_rouletteModal('Roulette — Wheel · Demo', cat3_LABELS_37,
+      cat3_rouletteModal('Roulette — Wheel', cat3_LABELS_37,
         'Or pick a single number (pays 36×). 0 is green and loses colour / even / odd bets.');
     },
     play() { cat3_playRoulette(cat3_LABELS_37); },
@@ -1717,7 +1717,7 @@ const GAMES_CAT_3 = {
   'euro-roulette': {
     def: { name: 'European Roulette', tag: 'Wheel', glyph: '●' },
     modal() {
-      cat3_rouletteModal('European Roulette — Wheel · Demo', cat3_LABELS_37,
+      cat3_rouletteModal('European Roulette — Wheel', cat3_LABELS_37,
         'Single-zero wheel (0–36). Or pick a single number (pays 36×). 0 is green and loses colour / even / odd bets.');
     },
     play() { cat3_playRoulette(cat3_LABELS_37); },
@@ -1737,7 +1737,7 @@ const GAMES_CAT_3 = {
   'american-roulette': {
     def: { name: 'American Roulette', tag: 'Wheel', glyph: '●' },
     modal() {
-      cat3_rouletteModal('American Roulette — Wheel · Demo', cat3_LABELS_38,
+      cat3_rouletteModal('American Roulette — Wheel', cat3_LABELS_38,
         'Double-zero wheel (0, 00, 1–36). Or pick a single number (pays 36×). 0 and 00 are green and lose colour / even / odd bets.');
     },
     play() { cat3_playRoulette(cat3_LABELS_38); },
@@ -1757,7 +1757,7 @@ const GAMES_CAT_3 = {
   'color-wheel': {
     def: { name: 'Color Wheel', tag: 'Wheel', glyph: '🎨' },
     modal() {
-      cat3_wheelModal('Color Wheel — Wheel · Demo',
+      cat3_wheelModal('Color Wheel — Wheel',
         'Pick a colour. If the wheel stops on your colour, you win 5×.',
         `<div class="choice-row">
           <button class="btn choice" data-pick="Red">Red · 5×</button>
@@ -1803,7 +1803,7 @@ const GAMES_CAT_3 = {
   'prize-wheel': {
     def: { name: 'Prize Wheel', tag: 'Wheel', glyph: '🎁' },
     modal() {
-      cat3_wheelModal('Prize Wheel — Wheel · Demo',
+      cat3_wheelModal('Prize Wheel — Wheel',
         'Spin the wheel — you win the coins on the section it stops on. 0 coins means you lose the stake.',
         '',
         ['10', '25', '50', '100', '0', '200', '25', '500']);
@@ -1839,7 +1839,7 @@ const GAMES_CAT_3 = {
   'lucky-spin': {
     def: { name: 'Lucky Spin', tag: 'Wheel', glyph: '🍀' },
     modal() {
-      cat3_wheelModal('Lucky Spin — Wheel · Demo',
+      cat3_wheelModal('Lucky Spin — Wheel',
         'Spin the wheel — land on a multiplier. 0× means you lose the stake. Top prize 10×.',
         '',
         ['0×', '0.5×', '1×', '2×', '0×', '3×', '1×', '10×']);
@@ -1875,7 +1875,7 @@ const GAMES_CAT_3 = {
   'number-wheel': {
     def: { name: 'Number Wheel', tag: 'Wheel', glyph: '#' },
     modal() {
-      cat3_wheelModal('Number Wheel — Wheel · Demo',
+      cat3_wheelModal('Number Wheel — Wheel',
         'Pick a number 1–8. If the wheel stops on your number, you win 7×.',
         `<div class="choice-row">${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<button class="btn choice" data-num="${n}">${n} · 7×</button>`).join('')}</div>`,
         ['1', '2', '3', '4', '5', '6', '7', '8']);
@@ -1913,7 +1913,7 @@ const GAMES_CAT_3 = {
   'fortune-wheel': {
     def: { name: 'Fortune Wheel', tag: 'Wheel', glyph: '💰' },
     modal() {
-      cat3_wheelModal('Fortune Wheel — Wheel · Demo',
+      cat3_wheelModal('Fortune Wheel — Wheel',
         'Spin the wheel. Coins sections pay that many coins; Bonus / Special sections pay that multiplier. Coins 0 means you lose the stake.',
         '',
         ['Coins 50', 'Coins 100', 'Bonus 2×', 'Coins 0', 'Bonus 3×', 'Coins 25', 'Special 5×', 'Coins 0']);
@@ -1972,7 +1972,7 @@ const GAMES_CAT_3 = {
   'mega-wheel': {
     def: { name: 'Mega Wheel', tag: 'Wheel', glyph: '◎' },
     modal() {
-      cat3_wheelModal('Mega Wheel — Wheel · Demo',
+      cat3_wheelModal('Mega Wheel — Wheel',
         'The big 12-section wheel. Land on a multiplier — 0× means you lose the stake. Top prize 10×.',
         '',
         ['0×', '0.5×', '1×', '1×', '2×', '0×', '3×', '1×', '5×', '0×', '2×', '10×']);
@@ -2010,7 +2010,7 @@ const GAMES_CAT_3 = {
       betChoice = null;
       cat3_clearTimer();
       cat3_bottle = null;
-      cat3_wheelModal('Spin the Bottle — Fun · Demo',
+      cat3_wheelModal('Spin the Bottle — Fun',
         'The bottle spins and points at a player. If it points at You, answer the question to win 3×. If it points at a bot, the bot answers (it is a pro) and you lose the stake.',
         '',
         ['You', 'Bot-A', 'Bot-B', 'Bot-C', 'Bot-D', 'Bot-E'],
@@ -2059,13 +2059,15 @@ const GAMES_CAT_3 = {
     },
     async ui() {
       document.querySelector('#playBtn').click();
-      await sleep(1800);
-      let text = ($('gameResult') || {}).textContent || '';
-      if (!text.trim()) {
-        const btn = document.querySelector('[data-action="answer-1"]');
-        if (btn) { btn.click(); await sleep(300); text = ($('gameResult') || {}).textContent || ''; }
+      // wait for the spin to finish and a result/question to render
+      for (let i = 0; i < 30; i++) {
+        await sleep(200);
+        if ((($('gameResult') || {}).textContent || '').trim()) break;
       }
-      return text;
+      // If the bottle landed on You, a question is shown — answer it (56 is correct).
+      const btn = document.querySelector('[data-action="answer-1"]');
+      if (btn) { btn.click(); await sleep(300); }
+      return ($('gameResult') || {}).textContent || '';
     },
     test() {
       const before = balance;
@@ -2079,11 +2081,11 @@ const GAMES_CAT_3 = {
   },
 };
 
-// games_cat4.js — Category 4: Crash & Multiplier games (FREE-PLAY DEMO ONLY).
+// games_cat4.js — Category 4: Crash & Multiplier games (FREE-PLAY ONLY).
 // No real money, no login, no network, no external libraries.
 // The "bot" is ONLY the in-page house logic in this file. RETUNE Dec 2026:
 // it now plays at a moderate level, so the user wins ~35% of rounds
-// (was ~1-2%). Demo balance still works — the user keeps playing with demo coins.
+// (was ~1-2%). Balance still works — the user keeps playing with virtual coins.
 
 // RETUNE Dec 2026 — target user win rate 35% (was ~1-2%): the house still
 // wins most rounds, but the user genuinely wins about 1 in 3.
@@ -2239,7 +2241,7 @@ function cat4_crashGame(key, def) {
       const st = cat4_state[key];
       if (st && st.timer) clearInterval(st.timer);
       cat4_state[key] = null;
-      openModal(`<h3>${def.name} — Multiplier · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>${def.name} — Multiplier</h3>${balLine()}${stakeRow()}
     <p class="modal-note">${o.note}</p>
     <div class="crash-box"><div id="cat4Glyph" style="font-size:48px;line-height:1.2">${o.glyph}</div>
     <div class="crash-mult" id="cat4Mult">1.00×</div>
@@ -2467,9 +2469,9 @@ function cat4_animateNumber(elId, to, key) {
 }
 
 const GAMES_CAT_4 = {
-  'aviator': cat4_crashGame('aviator', { name: 'Demo Aviator', tag: 'Multiplier', glyph: '✈' }),
-  'jetx': cat4_crashGame('jetx', { name: 'Demo JetX', tag: 'Multiplier', glyph: '🚀' }),
-  'spaceman': cat4_crashGame('spaceman', { name: 'Demo Spaceman', tag: 'Multiplier', glyph: '👨‍🚀' }),
+  'aviator': cat4_crashGame('aviator', { name: 'Aviator', tag: 'Multiplier', glyph: '✈' }),
+  'jetx': cat4_crashGame('jetx', { name: 'JetX', tag: 'Multiplier', glyph: '🚀' }),
+  'spaceman': cat4_crashGame('spaceman', { name: 'Spaceman', tag: 'Multiplier', glyph: '👨‍🚀' }),
   'rocket-crash': cat4_crashGame('rocket-crash', { name: 'Rocket Crash', tag: 'Multiplier', glyph: '🚀' }),
   'balloon-pop': cat4_crashGame('balloon-pop', { name: 'Balloon Pop', tag: 'Multiplier', glyph: '🎈' }),
 
@@ -2477,7 +2479,7 @@ const GAMES_CAT_4 = {
     def: { name: 'Multiplier Challenge', tag: 'Multiplier', glyph: '×' },
     modal() {
       betChoice = null;
-      openModal(`<h3>Multiplier Challenge — Multiplier · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>Multiplier Challenge — Multiplier</h3>${balLine()}${stakeRow()}
     <p class="modal-note">Pick a target multiplier. The multiplier climbs to a random crash point — if it reaches your target first, you win stake × target.</p>
     <div class="choice-row">
       <button class="btn choice" data-pick="1.5">1.5×</button>
@@ -2538,7 +2540,7 @@ const GAMES_CAT_4 = {
     modal() {
       betChoice = null;
       cat4_state['tower-climb'] = null;
-      openModal(`<h3>Tower Climb — Multiplier · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>Tower Climb — Multiplier</h3>${balLine()}${stakeRow()}
     <p class="modal-note">5 floors, 3 blocks each. Pick one block per floor — a safe block climbs, a trap ends the climb. Floors pay 1.5×, 2×, 3×, 5×, 10×. Cash out after any safe floor.</p>
     <div class="modal-actions"><button class="btn primary big" id="playBtn" data-action="start">Start Climb</button>
     <button class="btn big" data-action="cash" disabled>Cash Out</button></div>
@@ -2585,7 +2587,7 @@ const GAMES_CAT_4 = {
     modal() {
       betChoice = null;
       cat4_state.mines = null;
-      openModal(`<h3>Mines — Grid · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>Mines — Grid</h3>${balLine()}${stakeRow()}
     <p class="modal-note">5 mines hide in 25 tiles. Each safe tile raises your multiplier — cash out any time.</p>
     <div class="modal-actions"><button class="btn primary big" id="playBtn" data-action="start">Start Round</button>
     <button class="btn big" data-action="cash" disabled>Cash Out</button></div>
@@ -2636,7 +2638,7 @@ const GAMES_CAT_4 = {
     def: { name: 'Plinko', tag: 'Arcade', glyph: '●' },
     modal() {
       betChoice = null;
-      openModal(`<h3>Plinko — Arcade · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>Plinko — Arcade</h3>${balLine()}${stakeRow()}
     <p class="modal-note">Drop the ball through 4 rows of pins. It lands in one of 5 slots: 0×, 0.5×, 2×, 0.5×, 10×.</p>
     ${cat4_plinkoBoardHtml()}
     <div class="modal-actions"><button class="btn primary big" id="playBtn">Drop Ball</button></div>
@@ -2682,7 +2684,7 @@ const GAMES_CAT_4 = {
     def: { name: 'Limbo', tag: 'Multiplier', glyph: '∞' },
     modal() {
       betChoice = null;
-      openModal(`<h3>Limbo — Multiplier · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>Limbo — Multiplier</h3>${balLine()}${stakeRow()}
     <p class="modal-note">Pick a target multiplier. The system draws a random result multiplier — if it is at or above your target, you win stake × target.</p>
     <div class="choice-row">
       <button class="btn choice" data-pick="1.5">1.5×</button>
@@ -2740,7 +2742,7 @@ const GAMES_CAT_4 = {
 };
 
 // games_cat5.js — Category 5: Arcade & Virtual Prediction (10 games)
-// Free-play demo only. The "bot" is the in-page house AI. RETUNE Dec 2026:
+// Free-play only. The "bot" is the in-page house AI. RETUNE Dec 2026:
 // it now plays at a moderate level and the user wins ~35% of rounds
 // (was ~1-2%). Chance outcomes use cat5_houseWinsP(p) / cat5_forceWinP(p).
 // Pure resolve functions are kept separate from the house bias so test() can
@@ -2827,7 +2829,7 @@ const GAMES_CAT_5 = {
     def: { name: 'Coin Flip', tag: 'Arcade', glyph: '🪙' },
     modal() {
       betChoice = null;
-      openModal('<h3>Coin Flip — Arcade · Demo</h3>' + balLine() + stakeRow() +
+      openModal('<h3>Coin Flip — Arcade</h3>' + balLine() + stakeRow() +
         '<div class="choice-row">' +
         '<button class="btn choice" data-pick="heads">🪙 Heads · pays 1.9×</button>' +
         '<button class="btn choice" data-pick="tails">🪙 Tails · pays 1.9×</button>' +
@@ -2866,7 +2868,7 @@ const GAMES_CAT_5 = {
     def: { name: 'Lucky Cards', tag: 'Cards', glyph: '🃏' },
     modal() {
       betChoice = null;
-      openModal('<h3>Lucky Cards — Cards · Demo</h3>' + balLine() + stakeRow() +
+      openModal('<h3>Lucky Cards — Cards</h3>' + balLine() + stakeRow() +
         '<p class="modal-note">Pick a card. One hides the 10× jackpot — the rest pay 0×, 0×, 1× or 2×.</p>' +
         '<div class="choice-row">' +
         [1, 2, 3, 4, 5].map((i) =>
@@ -2919,7 +2921,7 @@ const GAMES_CAT_5 = {
     modal() {
       betChoice = null;
       cat5_scratchState = null;
-      openModal('<h3>Scratch Cards — Arcade · Demo</h3>' + balLine() + stakeRow() +
+      openModal('<h3>Scratch Cards — Arcade</h3>' + balLine() + stakeRow() +
         '<p class="modal-note">Press Start, then scratch 3 cells. 3 matching symbols pay 3×, 2 matching pay 1.5×.</p>' +
         '<div id="cat5ScratchGrid" style="display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin:10px 0">' +
         Array.from({ length: 9 }, (_, i) =>
@@ -2998,7 +3000,7 @@ const GAMES_CAT_5 = {
     modal() {
       betChoice = null;
       cat5_treasureState = null;
-      openModal('<h3>Treasure Hunt — Arcade · Demo</h3>' + balLine() + stakeRow() +
+      openModal('<h3>Treasure Hunt — Arcade</h3>' + balLine() + stakeRow() +
         '<p class="modal-note">Press Start, then dig 3 spots on the map. Find the treasure to win 3×.</p>' +
         '<div id="cat5TreasureGrid" style="display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin:10px 0">' +
         Array.from({ length: 9 }, (_, i) =>
@@ -3079,7 +3081,7 @@ const GAMES_CAT_5 = {
     def: { name: 'Lucky Box', tag: 'Arcade', glyph: '📦' },
     modal() {
       betChoice = null;
-      openModal('<h3>Lucky Box — Arcade · Demo</h3>' + balLine() + stakeRow() +
+      openModal('<h3>Lucky Box — Arcade</h3>' + balLine() + stakeRow() +
         '<p class="modal-note">Open one box. Rewards: 0×, 0×, 1×, 2×, 5× and one 20× jackpot box.</p>' +
         '<div class="choice-row">' +
         [1, 2, 3, 4, 5, 6].map((i) =>
@@ -3129,7 +3131,7 @@ const GAMES_CAT_5 = {
     def: { name: 'Color Prediction', tag: 'Colors', glyph: '🎨' },
     modal() {
       betChoice = null;
-      openModal('<h3>Color Prediction — Colors · Demo</h3>' + balLine() + stakeRow() +
+      openModal('<h3>Color Prediction — Colors</h3>' + balLine() + stakeRow() +
         '<p class="modal-note">Red / Green pay 1.9×. Violet is rare and pays 4×.</p>' +
         '<div class="choice-row">' +
         '<button class="btn choice" data-pick="red">🔴 Red · 1.9×</button>' +
@@ -3179,7 +3181,7 @@ const GAMES_CAT_5 = {
     def: { name: 'Number Draw', tag: 'Numbers', glyph: '#' },
     modal() {
       betChoice = null;
-      openModal('<h3>Number Draw — Numbers · Demo</h3>' + balLine() + stakeRow() +
+      openModal('<h3>Number Draw — Numbers</h3>' + balLine() + stakeRow() +
         '<p class="modal-note">Pick a number 1–20. An exact match pays 15×.</p>' +
         '<div class="choice-row" style="flex-wrap:wrap">' +
         Array.from({ length: 20 }, (_, i) =>
@@ -3222,7 +3224,7 @@ const GAMES_CAT_5 = {
       betChoice = null;
       if (cat5_raceTimer) { clearInterval(cat5_raceTimer); cat5_raceTimer = null; }
       const horses = ['Thunder', 'Lightning', 'Storm', 'Blaze', 'Comet', 'Shadow'];
-      openModal('<h3>Horse Racing Simulator — Racing · Demo</h3>' + balLine() + stakeRow() +
+      openModal('<h3>Horse Racing Simulator — Racing</h3>' + balLine() + stakeRow() +
         '<p class="modal-note">Back a horse. The winner pays 5×.</p>' +
         '<div class="choice-row" style="flex-wrap:wrap">' +
         horses.map((h, i) =>
@@ -3305,7 +3307,7 @@ const GAMES_CAT_5 = {
     def: { name: 'Virtual Football Prediction', tag: 'Sports', glyph: '⚽' },
     modal() {
       betChoice = null;
-      openModal('<h3>Virtual Football Prediction — Sports · Demo</h3>' + balLine() + stakeRow() +
+      openModal('<h3>Virtual Football Prediction — Sports</h3>' + balLine() + stakeRow() +
         '<p class="modal-note">Predict the simulated match outcome. Home 2× · Draw 3.5× · Away 2.5×.</p>' +
         '<div class="choice-row">' +
         '<button class="btn choice" data-pick="home">🏠 Home Win · 2×</button>' +
@@ -3359,7 +3361,7 @@ const GAMES_CAT_5 = {
     def: { name: 'Virtual Cricket Prediction', tag: 'Sports', glyph: '🏏' },
     modal() {
       betChoice = null;
-      openModal('<h3>Virtual Cricket Prediction — Sports · Demo</h3>' + balLine() + stakeRow() +
+      openModal('<h3>Virtual Cricket Prediction — Sports</h3>' + balLine() + stakeRow() +
         '<p class="modal-note">Predict the winner of the simulated T20. Correct pick pays 1.9×.</p>' +
         '<div class="choice-row">' +
         '<button class="btn choice" data-pick="team-a">🏏 Team A · 1.9×</button>' +
@@ -3404,7 +3406,7 @@ const GAMES_CAT_5 = {
 
 };
 
-// GAMES_CAT_6 — Tournament & competitive games (free-play demo only).
+// GAMES_CAT_6 — Tournament & competitive games (free-play only).
 // In-page JS AI opponents only. No external bots, no network, no real money.
 // RETUNE Dec 2026: moderate AI — the user genuinely wins ~35% of games
 // (was ~1-2%). Tournament rounds use cat6_tourneyRigWin3/5 below.
@@ -3524,7 +3526,7 @@ const GAMES_CAT_6 = {
     def: { name: 'Poker Tournament', tag: 'Cards', glyph: '♥' },
     modal() {
       betChoice = null; cat6_S = null;
-      openModal(`<h3>Poker Tournament — Cards · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>Poker Tournament — Cards</h3>${balLine()}${stakeRow()}
         <p class="modal-note">3 rounds of Texas Hold'em vs 3 pro bots. Best 5-card hand wins the round (3 pts). Top the table after 3 rounds to win 5×.</p>
         <div class="choice-row"><button class="btn choice" data-pick="enter">🏆 Enter Tournament</button></div>
         <div class="modal-actions"><button class="btn primary big" id="playBtn">Start Tournament</button></div>
@@ -3570,7 +3572,7 @@ const GAMES_CAT_6 = {
     def: { name: 'Teen Patti Tournament', tag: 'Cards', glyph: '♠' },
     modal() {
       betChoice = null; cat6_S = null;
-      openModal(`<h3>Teen Patti Tournament — Cards · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>Teen Patti Tournament — Cards</h3>${balLine()}${stakeRow()}
         <p class="modal-note">3 rounds vs 3 pro bots. Trail &gt; Pure Sequence &gt; Sequence &gt; Color &gt; Pair &gt; High Card. Round win = 3 pts. Top the table to win 5×.</p>
         <div class="choice-row"><button class="btn choice" data-pick="enter">🏆 Enter Tournament</button></div>
         <div class="modal-actions"><button class="btn primary big" id="playBtn">Start Tournament</button></div>
@@ -3615,7 +3617,7 @@ const GAMES_CAT_6 = {
     def: { name: 'Rummy Tournament', tag: 'Cards', glyph: '♠' },
     modal() {
       betChoice = null; cat6_S = null;
-      openModal(`<h3>Rummy Tournament — Cards · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>Rummy Tournament — Cards</h3>${balLine()}${stakeRow()}
         <p class="modal-note">3 rounds vs 3 pro bots. Each side gets 10 cards; the best meld score (cards in sequences/sets) wins the round (3 pts). Top the table to win 5×.</p>
         <div class="choice-row"><button class="btn choice" data-pick="enter">🏆 Enter Tournament</button></div>
         <div class="modal-actions"><button class="btn primary big" id="playBtn">Start Tournament</button></div>
@@ -3678,7 +3680,7 @@ const GAMES_CAT_6 = {
     def: { name: 'Blackjack Tournament', tag: 'Cards', glyph: '♠' },
     modal() {
       betChoice = null; cat6_S = null;
-      openModal(`<h3>Blackjack Tournament — Cards · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>Blackjack Tournament — Cards</h3>${balLine()}${stakeRow()}
         <p class="modal-note">5 rounds vs 2 bots. Each round you play one hand (Hit/Stand); bots hit to 17, stand on 18+. Highest hand ≤ 21 wins the round (3 pts). Top the table to win 5×.</p>
         <div class="modal-actions"><button class="btn primary big" id="playBtn">Deal Round 1</button>
         <button class="btn big" data-action="hit">Hit</button>
@@ -3727,7 +3729,7 @@ const GAMES_CAT_6 = {
     def: { name: 'Dice Tournament', tag: 'Dice', glyph: '⚄' },
     modal() {
       betChoice = null; cat6_S = null;
-      openModal(`<h3>Dice Tournament — Dice · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>Dice Tournament — Dice</h3>${balLine()}${stakeRow()}
         <p class="modal-note">5 rounds, a different dice challenge each round, vs 3 pro bots. Round win = 3 pts. Top the table to win 5×.</p>
         <div class="choice-row"><button class="btn choice" data-pick="enter">🏆 Enter Tournament</button></div>
         <div class="modal-actions"><button class="btn primary big" id="playBtn">Start Tournament</button></div>
@@ -3777,7 +3779,7 @@ const GAMES_CAT_6 = {
     def: { name: 'Ludo Tournament', tag: 'Board', glyph: '🎲' },
     modal() {
       betChoice = null; cat6_S = null;
-      openModal(`<h3>Ludo Tournament — Board · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>Ludo Tournament — Board</h3>${balLine()}${stakeRow()}
         <p class="modal-note">Simplified Ludo race on a 20-cell track vs 3 pro bots. One token each; exact roll needed to finish on cell 20. First to finish wins 5×. Pick your token colour, then Roll.</p>
         <div class="choice-row">
           <button class="btn choice" data-pick="red">🔴 Red</button>
@@ -3821,7 +3823,7 @@ const GAMES_CAT_6 = {
     def: { name: 'Chess Tournament', tag: 'Board', glyph: '♞' },
     modal() {
       betChoice = null; cat6_S = null;
-      openModal(`<h3>Chess Tournament — Board · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>Chess Tournament — Board</h3>${balLine()}${stakeRow()}
         <p class="modal-note">One full game vs a club-level chess AI (legal moves, castling, en passant, promotion, checkmate detection — it blunders sometimes). You play White. Checkmate the AI to win 10×, draw = push.</p>
         <div class="modal-actions"><button class="btn primary big" id="playBtn">Start Game</button></div>
         <div id="cat6Board"></div><div id="gameResult" class="game-result"></div>`);
@@ -3878,7 +3880,7 @@ const GAMES_CAT_6 = {
     def: { name: 'Carrom Tournament', tag: 'Board', glyph: '◎' },
     modal() {
       betChoice = null; cat6_S = null;
-      openModal(`<h3>Carrom Tournament — Board · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>Carrom Tournament — Board</h3>${balLine()}${stakeRow()}
         <p class="modal-note">Simplified carrom: 9 coins + the queen. 6 rounds — you strike first each round, then the bot. Pick a pocket corner to strike. The queen must be covered by pocketing another coin on your next strike. Most coins wins 5×.</p>
         <div class="modal-actions"><button class="btn primary big" id="playBtn">Start Match</button>
         <button class="btn big" data-action="pocket-tl">↖ Top-Left</button>
@@ -3919,7 +3921,7 @@ const GAMES_CAT_6 = {
     def: { name: '8 Ball Pool Tournament', tag: 'Sports', glyph: '🎱' },
     modal() {
       betChoice = null; cat6_S = null;
-      openModal(`<h3>8 Ball Pool Tournament — Sports · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>8 Ball Pool Tournament — Sports</h3>${balLine()}${stakeRow()}
         <p class="modal-note">Simplified 8-ball vs a pro bot. You are solids, the bot is stripes. Pick a pocket to shoot. Pocket all 7 of your balls, then the 8-ball, to win 5×. Pocketing the 8-ball early loses instantly.</p>
         <div class="modal-actions"><button class="btn primary big" id="playBtn">Start Match</button>
         <button class="btn big" data-action="pocket-1">Pocket 1</button>
@@ -3964,7 +3966,7 @@ const GAMES_CAT_6 = {
     def: { name: 'Quiz Challenge', tag: 'Quiz', glyph: '❓' },
     modal() {
       betChoice = null; cat6_S = null;
-      openModal(`<h3>Quiz Challenge — Quiz · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>Quiz Challenge — Quiz</h3>${balLine()}${stakeRow()}
         <p class="modal-note">5 general-knowledge questions vs a quiz bot (it answers ~3–4 right). Score more than the bot to win 3×. A tie is a push.</p>
         <div class="modal-actions"><button class="btn primary big" id="playBtn">Start Quiz</button></div>
         <div id="cat6Board"></div><div id="gameResult" class="game-result"></div>`);
@@ -4597,7 +4599,7 @@ function cat6_quizAnswer(i) {
   cat6_quizRender('Pick your answer.');
 }
 
-// games_cat7.js — Category 7: Special mini games (free-play demo only).
+// games_cat7.js — Category 7: Special mini games (free-play only).
 // Defines ONE object: GAMES_CAT_7. Follows CONTRACT.md exactly.
 // RETUNE Dec 2026: the in-page house AI is now moderate — the user genuinely
 // wins ~35% of rounds (was ~98% house wins). Chance outcomes use
@@ -4887,7 +4889,7 @@ const GAMES_CAT_7 = {
       cat7_kenoState = { picks: [] };
       const nums = Array.from({ length: 40 }, (_, i) =>
         `<button class="btn choice" data-num="${i + 1}" data-action="num${i + 1}">${i + 1}</button>`).join('');
-      openModal(`<h3>Keno — Numbers · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>Keno — Numbers</h3>${balLine()}${stakeRow()}
         <p class="modal-note">Pick up to 5 numbers (1–40), then draw 10. 3 matches pay 2×, 4 pay 5×, 5 pay 20×.</p>
         <p class="modal-note" id="cat7-keno-picked">Picked: none</p>
         <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:8px 0">${nums}</div>
@@ -4951,7 +4953,7 @@ const GAMES_CAT_7 = {
     modal() {
       betChoice = null;
       cat7_bingoState = { card: cat7_bingoCard(), called: [] };
-      openModal(`<h3>Bingo — Numbers · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>Bingo — Numbers</h3>${balLine()}${stakeRow()}
         <p class="modal-note">Your card below (centre is FREE). 15 numbers are called — complete any row, column or diagonal to win 5×.</p>
         <div id="cat7-bingo-card">${cat7_bingoHtml(cat7_bingoState.card, [])}</div>
         <div class="modal-actions"><button class="btn primary big" id="playBtn">Call 15 Numbers</button></div>
@@ -5006,7 +5008,7 @@ const GAMES_CAT_7 = {
       betChoice = null;
       const deck = newDeck();
       cat7_pokerState = { hand: deck.slice(0, 5), deck, pos: 5, held: [false, false, false, false, false], drawn: false };
-      openModal(`<h3>Video Poker — Cards · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>Video Poker — Cards</h3>${balLine()}${stakeRow()}
         <p class="modal-note">Tap Hold under cards to keep, then Draw. Pair (Jacks+) 1× · Two Pair 2× · Three of a Kind 3× · Straight 4× · Flush 6× · Full House 9× · Four of a Kind 25× · Straight Flush 50× · Royal Flush 250×.</p>
         <div id="cat7-poker-hand"></div>
         <div class="modal-actions"><button class="btn primary big" id="playBtn">Draw</button></div>
@@ -5078,7 +5080,7 @@ const GAMES_CAT_7 = {
     modal() {
       betChoice = null;
       cat7_hiloState = { cur: drawCard() };
-      openModal(`<h3>Hi-Lo Cards — Cards · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>Hi-Lo Cards — Cards</h3>${balLine()}${stakeRow()}
         <p class="modal-note">Guess if the next card is higher or lower. Correct pays 1.9×. Equal rank is a push (stake returned).</p>
         <p class="modal-note">Current card: <span id="cat7-hilo-cur">${cardHtml(cat7_hiloState.cur)}</span></p>
         <div class="choice-row">
@@ -5144,7 +5146,7 @@ const GAMES_CAT_7 = {
       betChoice = null;
       const board = cat7_shuffle([0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5]);
       cat7_memState = { board, matched: Array(12).fill(false), flipped: [], memory: {}, userPairs: 0, botPairs: 0, started: false, done: false };
-      openModal(`<h3>Memory Cards — Puzzle · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>Memory Cards — Puzzle</h3>${balLine()}${stakeRow()}
         <p class="modal-note">12 cards, 6 pairs. Flip two at a time to find a pair — then the bot (sharp memory, but it forgets sometimes) takes its turn. Most pairs wins; winner pays 2×, a tie is a push. Or press Play to auto-play the whole round.</p>
         <div id="cat7-mem-board" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0"></div>
         <div class="modal-actions"><button class="btn primary big" id="playBtn">Start &amp; Auto-Play</button></div>
@@ -5248,7 +5250,7 @@ const GAMES_CAT_7 = {
         board: cat7_shuffle([0, 0, 1, 1, 2, 2, 3, 3]),
         matched: Array(8).fill(false), flipped: [], attempts: 0, found: 0, started: false, done: false,
       };
-      openModal(`<h3>Match the Cards — Puzzle · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>Match the Cards — Puzzle</h3>${balLine()}${stakeRow()}
         <p class="modal-note">Memorise the 8 cards, then press Start — they flip face-down. Pick two to match; a match removes the pair. Find all 4 pairs within 6 failed attempts to win 3×. Press Start again to auto-play.</p>
         <div id="cat7-match-board" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0"></div>
         <p class="modal-note" id="cat7-match-info"></p>
@@ -5345,7 +5347,7 @@ const GAMES_CAT_7 = {
     modal() {
       betChoice = null;
       cat7_chestState = {};
-      openModal(`<h3>Treasure Chest — Arcade · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>Treasure Chest — Arcade</h3>${balLine()}${stakeRow()}
         <p class="modal-note">Pick a chest to open. Inside is 0×, 0×, 1×, 3× or 15× — one chest hides the 15× treasure.</p>
         <div class="choice-row">
           ${[1, 2, 3, 4, 5].map((n) => `<button class="btn choice" data-pick="${n}">🧰 Chest ${n}</button>`).join('')}
@@ -5395,7 +5397,7 @@ const GAMES_CAT_7 = {
     modal() {
       betChoice = null;
       cat7_luckyState = { secret: 0, guesses: [], lo: 1, hi: 100, started: false, done: false };
-      openModal(`<h3>Lucky Number Guess — Numbers · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>Lucky Number Guess — Numbers</h3>${balLine()}${stakeRow()}
         <p class="modal-note">A secret number (1–100) is picked. You get 5 guesses with Higher/Lower hints. Win by guess used: 1st 20×, 2nd 10×, 3rd 5×, 4th 3×, 5th 2×. Type a guess and press Guess — or press Play to auto-guess smartly.</p>
         <div class="bet-row">Your guess: <input id="cat7-lucky-input" type="number" min="1" max="100" value="50" style="width:90px;padding:8px"></div>
         <div class="modal-actions">
@@ -5477,7 +5479,7 @@ const GAMES_CAT_7 = {
       betChoice = null;
       const pattern = Array.from({ length: 4 }, () => cat7_COLORS[rand(4)]);
       cat7_colorState = { pattern, truePattern: pattern.slice(), picks: [], started: false, done: false, actionSeq: 0, playSeq: 0, lastActionColour: null };
-      openModal(`<h3>Color Match — Puzzle · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>Color Match — Puzzle</h3>${balLine()}${stakeRow()}
         <p class="modal-note">Memorise the 4-colour pattern, then press Start — it hides. Click the colour buttons in the same order to win 4×. One wrong colour loses.</p>
         <p class="modal-note" id="cat7-color-pattern">${pattern.map((c) => `<span style="font-size:26px">${cat7_COLOR_EMOJI[c]}</span>`).join(' ')}</p>
         <div class="choice-row">
@@ -5559,7 +5561,7 @@ const GAMES_CAT_7 = {
     def: { name: 'Spin & Win', tag: 'Wheel', glyph: '🎡' },
     modal() {
       betChoice = null;
-      openModal(`<h3>Spin &amp; Win — Wheel · Demo</h3>${balLine()}${stakeRow()}
+      openModal(`<h3>Spin &amp; Win — Wheel</h3>${balLine()}${stakeRow()}
         <p class="modal-note">Spin the wheel — land on 0×, 1×, 2×, 3× or 5×. The section you land on is your payout.</p>
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0">
           ${cat7_SPIN_SECTIONS.map((m, i) => `<span id="cat7-spin-${i}" class="btn choice" style="padding:12px 0">${m}×</span>`).join('')}

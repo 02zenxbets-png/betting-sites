@@ -1,14 +1,14 @@
 /* ============================================================================
-   CORE APP — free-play demo sportsbook + casino.
+   CORE APP — free-play sportsbook + casino.
    EDIT: the SITE object below (name + games) and the theme in style.css.
    Everything else is shared logic: sports feed, bet slip, balance, games.
-   No real money anywhere. Demo balance starts at 1500.
+   No real money anywhere. Balance starts at 0.
    ============================================================================ */
 
 // ---- EDIT: site identity + which games this site offers --------------------
 const SITE = {
   name: 'Classic Green',          // shown in the header wordmark + <title>
-  tagline: 'Free-Play Sports & Casino Demo',
+  tagline: 'Free-Play Sports & Casino',
   // 7 games for THIS site (mixed across categories; each game appears on exactly one site).
   games: ['color-wheel', 'lucky-box', 'color-prediction', 'fortune-wheel', 'plinko', 'rummy', 'number-draw'],
 };
@@ -18,16 +18,16 @@ const rand = (n) => Math.floor(Math.random() * n);
 const fmt = (n) => (Math.round(n * 100) / 100).toString();
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-// ---- balance (demo only) ----------------------------------------------------
-const BAL_KEY = 'demo_balance_' + location.pathname.replace(/[^a-z0-9]/gi, '_');
-const BETS_KEY = 'demo_bets_' + location.pathname.replace(/[^a-z0-9]/gi, '_');
-let balance = 1500;
+// ---- balance ----------------------------------------------------
+const BAL_KEY = 'balance_' + location.pathname.replace(/[^a-z0-9]/gi, '_');
+const BETS_KEY = 'bets_' + location.pathname.replace(/[^a-z0-9]/gi, '_');
+let balance = 0;
 let myBets = [];
 function loadBalance() {
   try {
     const raw = localStorage.getItem(BAL_KEY);
-    balance = raw === null ? 1500 : (parseInt(raw, 10) || 0);
-  } catch { balance = 1500; }
+    balance = raw === null ? 0 : (parseInt(raw, 10) || 0);
+  } catch { balance = 0; }
   try { myBets = JSON.parse(localStorage.getItem(BETS_KEY) || '[]'); } catch { myBets = []; }
 }
 function setBalance(v) {
@@ -40,7 +40,7 @@ function saveBets() {
   $('myBetsCount').textContent = myBets.length;
 }
 
-// ---- sports feed: Cloudbet public API, demo fallback -----------------------
+// ---- sports feed: Cloudbet public API, fallback -----------------------
 const CB_BASE = 'https://www.cloudbet.com/sports-api/c/v6';
 const SPORTS = [
   { label: 'Cricket', key: 'cricket', markets: ['cricket.winner'] },
@@ -48,26 +48,26 @@ const SPORTS = [
   { label: 'Tennis', key: 'tennis', markets: ['tennis.winner'] },
   { label: 'Basketball', key: 'basketball', markets: ['basketball.moneyline', 'basketball.1x2'] },
 ];
-// Honest demo fixtures — used ONLY when the live feed is unreachable.
-const DEMO_MATCHES = [
-  { id: 'demo-1', sport: 'Cricket', competition: 'ILT20 · Demo', home: 'Dubai Capitals', away: 'Gulf Giants', live: true, startTime: '', score: '142/4 (16.2 ov)', odds: { home: 1.85, draw: null, away: 2.05 } },
-  { id: 'demo-2', sport: 'Cricket', competition: 'ILT20 · Demo', home: 'Sharjah Warriorz', away: 'Abu Dhabi Knight Riders', live: false, startTime: 'Today 8:00 PM', score: '', odds: { home: 2.10, draw: null, away: 1.80 } },
-  { id: 'demo-3', sport: 'Cricket', competition: 'WBBL · Demo', home: 'Sydney Sixers', away: 'Perth Scorchers', live: true, startTime: '', score: '98/2 (11.0 ov)', odds: { home: 1.70, draw: null, away: 2.20 } },
-  { id: 'demo-4', sport: 'Football', competition: 'Premier League · Demo', home: 'Chelsea', away: 'Arsenal', live: true, startTime: '', score: '1 - 0', odds: { home: 2.05, draw: 3.85, away: 3.40 } },
-  { id: 'demo-5', sport: 'Football', competition: 'La Liga · Demo', home: 'Real Madrid', away: 'Barcelona', live: false, startTime: 'Tomorrow 1:30 AM', score: '', odds: { home: 2.40, draw: 3.60, away: 2.90 } },
-  { id: 'demo-6', sport: 'Football', competition: 'Serie A · Demo', home: 'Inter', away: 'AC Milan', live: false, startTime: 'Tomorrow 1:15 AM', score: '', odds: { home: 2.20, draw: 3.40, away: 3.30 } },
-  { id: 'demo-7', sport: 'Tennis', competition: 'ATP Finals · Demo', home: 'C. Alcaraz', away: 'J. Sinner', live: true, startTime: '', score: '1 - 0 sets', odds: { home: 1.95, draw: null, away: 1.90 } },
-  { id: 'demo-8', sport: 'Tennis', competition: 'WTA Finals · Demo', home: 'I. Swiatek', away: 'C. Gauff', live: false, startTime: 'Today 6:30 PM', score: '', odds: { home: 1.80, draw: null, away: 2.05 } },
-  { id: 'demo-9', sport: 'Basketball', competition: 'NBA · Demo', home: 'LA Lakers', away: 'Boston Celtics', live: true, startTime: '', score: '88 - 82', odds: { home: 1.75, draw: null, away: 2.10 } },
-  { id: 'demo-10', sport: 'Basketball', competition: 'NBA · Demo', home: 'Golden State', away: 'Phoenix Suns', live: false, startTime: 'Tomorrow 8:30 AM', score: '', odds: { home: 1.90, draw: null, away: 1.95 } },
-  { id: 'demo-11', sport: 'Cricket', competition: 'T20I · Demo', home: 'South Africa', away: 'Bangladesh', live: false, startTime: 'Tomorrow 9:30 PM', score: '', odds: { home: 1.35, draw: null, away: 3.20 } },
-  { id: 'demo-12', sport: 'Football', competition: 'Bundesliga · Demo', home: 'Bayern Munich', away: 'Dortmund', live: false, startTime: 'Tomorrow 11:00 PM', score: '', odds: { home: 1.65, draw: 4.20, away: 5.00 } },
+// Honest fixtures — used ONLY when the live feed is unreachable.
+const FALLBACK_MATCHES = [
+  { id: 'm-1', sport: 'Cricket', competition: 'ILT20', home: 'Dubai Capitals', away: 'Gulf Giants', live: true, startTime: '', score: '142/4 (16.2 ov)', odds: { home: 1.85, draw: null, away: 2.05 } },
+  { id: 'm-2', sport: 'Cricket', competition: 'ILT20', home: 'Sharjah Warriorz', away: 'Abu Dhabi Knight Riders', live: false, startTime: 'Today 8:00 PM', score: '', odds: { home: 2.10, draw: null, away: 1.80 } },
+  { id: 'm-3', sport: 'Cricket', competition: 'WBBL', home: 'Sydney Sixers', away: 'Perth Scorchers', live: true, startTime: '', score: '98/2 (11.0 ov)', odds: { home: 1.70, draw: null, away: 2.20 } },
+  { id: 'm-4', sport: 'Football', competition: 'Premier League', home: 'Chelsea', away: 'Arsenal', live: true, startTime: '', score: '1 - 0', odds: { home: 2.05, draw: 3.85, away: 3.40 } },
+  { id: 'm-5', sport: 'Football', competition: 'La Liga', home: 'Real Madrid', away: 'Barcelona', live: false, startTime: 'Tomorrow 1:30 AM', score: '', odds: { home: 2.40, draw: 3.60, away: 2.90 } },
+  { id: 'm-6', sport: 'Football', competition: 'Serie A', home: 'Inter', away: 'AC Milan', live: false, startTime: 'Tomorrow 1:15 AM', score: '', odds: { home: 2.20, draw: 3.40, away: 3.30 } },
+  { id: 'm-7', sport: 'Tennis', competition: 'ATP Finals', home: 'C. Alcaraz', away: 'J. Sinner', live: true, startTime: '', score: '1 - 0 sets', odds: { home: 1.95, draw: null, away: 1.90 } },
+  { id: 'm-8', sport: 'Tennis', competition: 'WTA Finals', home: 'I. Swiatek', away: 'C. Gauff', live: false, startTime: 'Today 6:30 PM', score: '', odds: { home: 1.80, draw: null, away: 2.05 } },
+  { id: 'm-9', sport: 'Basketball', competition: 'NBA', home: 'LA Lakers', away: 'Boston Celtics', live: true, startTime: '', score: '88 - 82', odds: { home: 1.75, draw: null, away: 2.10 } },
+  { id: 'm-10', sport: 'Basketball', competition: 'NBA', home: 'Golden State', away: 'Phoenix Suns', live: false, startTime: 'Tomorrow 8:30 AM', score: '', odds: { home: 1.90, draw: null, away: 1.95 } },
+  { id: 'm-11', sport: 'Cricket', competition: 'T20I', home: 'South Africa', away: 'Bangladesh', live: false, startTime: 'Tomorrow 9:30 PM', score: '', odds: { home: 1.35, draw: null, away: 3.20 } },
+  { id: 'm-12', sport: 'Football', competition: 'Bundesliga', home: 'Bayern Munich', away: 'Dortmund', live: false, startTime: 'Tomorrow 11:00 PM', score: '', odds: { home: 1.65, draw: 4.20, away: 5.00 } },
 ];
 
 let currentSport = 'All';
 let lastEvents = [];
 let searchTerm = '';
-let feedIsDemo = true;
+let feedIsFallback = true;
 
 function pickOdds(event) {
   for (const mv of Object.values(event.markets || {})) {
@@ -103,7 +103,7 @@ async function cbFetch(path, ms = 8000) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), ms);
   try {
-    const res = await fetch(CB_BASE + path, { headers: { 'User-Agent': 'Mozilla/5.0 (demo-sportsbook)' }, signal: ctrl.signal });
+    const res = await fetch(CB_BASE + path, { headers: { 'User-Agent': 'Mozilla/5.0 (sportsbook)' }, signal: ctrl.signal });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     return await res.json();
   } finally { clearTimeout(t); }
@@ -172,7 +172,7 @@ function renderGames(events) {
   lastEvents = events;
   $('viewTitle').textContent = currentSport === 'All' ? 'Live Games' : currentSport;
   $('viewCount').textContent = events.length ? `${events.length} games` : '';
-  $('feedLabel').textContent = feedIsDemo ? 'Demo fixtures — free play' : 'Live · Cloudbet public feed';
+  $('feedLabel').textContent = feedIsFallback ? 'Fixtures — free play' : 'Live · Cloudbet public feed';
   renderStrip(events);
   const q = searchTerm.trim().toLowerCase();
   const rows = events.filter((e) =>
@@ -202,16 +202,16 @@ async function loadGames() {
     events = await fetchLiveEvents();
   } catch { events = []; }
   if (events.length >= 4) {
-    feedIsDemo = false;
+    feedIsFallback = false;
   } else {
-    feedIsDemo = true;
-    events = DEMO_MATCHES;
+    feedIsFallback = true;
+    events = FALLBACK_MATCHES;
   }
   renderGames(events);
 }
 function renderSportsList() {
   const counts = {};
-  for (const e of DEMO_MATCHES) counts[e.sport] = (counts[e.sport] || 0) + 1;
+  for (const e of FALLBACK_MATCHES) counts[e.sport] = (counts[e.sport] || 0) + 1;
   $('sportList').innerHTML =
     `<div class="sport-item ${currentSport === 'All' ? 'active' : ''}" data-sport="All">★ All Sports</div>` +
     SPORTS.map((s) => `<div class="sport-item ${currentSport === s.label ? 'active' : ''}" data-sport="${s.label}">${s.label}<span class="count">${counts[s.label] || ''}</span></div>`).join('');
@@ -237,7 +237,7 @@ function openSlip(ev, outcome) {
   slipEvent = ev; slipOutcome = outcome; slipStake = 50;
   const odds = ev.odds[outcome];
   $('slipBody').innerHTML = `
-    <h3>Place Bet <span class="panel-sub">demo — free play</span></h3>
+    <h3>Place Bet <span class="panel-sub">free play</span></h3>
     <p class="slip-match"><b>${esc(ev.home)} v ${esc(ev.away)}</b><span class="comp">${esc(ev.competition || '')}${ev.sport ? ' · ' + esc(ev.sport) : ''}</span></p>
     <p class="slip-pick">Back: <b>${esc(selectionName(ev, outcome))}</b> @ <b class="slip-odds">${Number(odds).toFixed(2)}</b></p>
     <div class="bet-row">Stake: ${[10, 50, 100, 500].map((a) => `<button class="chip ${slipStake === a ? 'sel' : ''}" data-stake="${a}">${a}</button>`).join('')}
@@ -246,7 +246,7 @@ function openSlip(ev, outcome) {
     <p class="slip-payout">Payout if it wins: <b id="slipPayout">${fmt(50 * odds)}</b> (Balance: <span id="slipBalance">${fmt(balance)}</span>)</p>
     <div id="slipMsg" class="slip-msg"></div>
     <div class="modal-actions"><button class="btn primary big" id="placeBetBtn">Place Bet</button></div>
-    <p class="modal-note">Demo bet — no real money. Bets stay OPEN here because the free feed has no results data to settle them; cancel any bet to refund its stake.</p>`;
+    <p class="modal-note">No real money. Bets stay OPEN here because the free feed has no results data to settle them; cancel any bet to refund its stake.</p>`;
   $('betSlip').hidden = false;
   $('myBetsPanel').hidden = true;
 }
@@ -259,7 +259,7 @@ function placeBet() {
   const msg = $('slipMsg');
   if (!slipEvent) return;
   if (!slipStake || slipStake < 1) { msg.textContent = 'Stake must be at least 1.'; return; }
-  if (slipStake > balance) { msg.textContent = 'Demo balance is low — pick a smaller stake or Reset Demo.'; return; }
+  if (slipStake > balance) { msg.textContent = 'Balance is low — tap Add Balance to request coins, or pick a smaller stake.'; return; }
   const odds = slipEvent.odds[slipOutcome];
   setBalance(balance - slipStake);
   const sb = $('slipBalance');
@@ -289,7 +289,7 @@ function cancelBet(id) {
 function renderMyBets() {
   const body = $('myBetsBody');
   if (!myBets.length) {
-    body.innerHTML = '<p class="modal-note">No bets yet. Click any odd (blue number) in the table to place your first demo bet.</p>';
+    body.innerHTML = '<p class="modal-note">No bets yet. Click any odd (blue number) in the table to place your first bet.</p>';
     return;
   }
   const staked = myBets.reduce((s, b) => s + b.stake, 0);
@@ -352,7 +352,7 @@ function stakeRow() {
   return `<div class="bet-row">Bet: ${betButtons()}</div>`;
 }
 function balLine() {
-  return `<p class="modal-note">Balance: <b>${fmt(balance)}</b> (demo). Difficulty: <b>High</b> — payouts are trimmed.</p>`;
+  return `<p class="modal-note">Balance: <b>${fmt(balance)}</b>. Difficulty: <b>High</b> — payouts are trimmed.</p>`;
 }
 function needChoice(msg) {
   const el = $('gameResult');
@@ -360,7 +360,7 @@ function needChoice(msg) {
 }
 function needBalance() {
   const el = $('gameResult');
-  if (el) el.innerHTML = '<p>Demo balance is low — pick a smaller bet or Reset Demo.</p>';
+  if (el) el.innerHTML = '<p>Balance is low — tap Add Balance to request coins, or pick a smaller bet.</p>';
 }
 function settle(stake, mult) {
   // stake was already deducted at play time; credit winnings (stake*mult).
@@ -376,7 +376,7 @@ function renderCasino() {
     return `<div class="casino-tile" data-game="${g}">
       <span class="tile-glyph">${d.glyph}</span>
       <span class="tile-name">${d.name}</span>
-      <span class="tile-tag">${d.tag} · Playable demo</span>
+      <span class="tile-tag">${d.tag} · Playable</span>
     </div>`;
   }).join('');
   document.querySelectorAll('.casino-tile').forEach((el) =>
@@ -423,11 +423,40 @@ $('myBetsBody').addEventListener('click', (e) => {
   if (c) cancelBet(c.dataset.cancel);
 });
 $('resetBtn').addEventListener('click', () => {
-  setBalance(1500);
+  setBalance(0);
   myBets = [];
   saveBets();
   renderMyBets();
 });
+
+// ---- Add Balance: REQUEST flow -------------------------------------------
+// Player requests virtual balance; the admin gives the coins. This is NOT a
+// self-service top-up: tapping Request only records the request and shows a
+// confirmation. The balance is never credited here.
+const REQ_KEY = 'balance_requests_' + location.pathname.replace(/[^a-z0-9]/gi, '_');
+const ADD_BALANCE_DEFAULT = 1500;
+function submitBalanceRequest(amount) {
+  try {
+    const list = JSON.parse(localStorage.getItem(REQ_KEY) || '[]');
+    list.push({ amount, time: Date.now(), status: 'pending' });
+    localStorage.setItem(REQ_KEY, JSON.stringify(list));
+  } catch {}
+  return true;
+}
+function openAddBalance() {
+  openModal(`<h3>Add Balance</h3>
+  <p class="modal-note">Your balance is <b>${fmt(balance)}</b>. Request virtual balance and the admin will add coins.</p>
+  <div class="bet-row">Amount: <input id="reqAmt" type="number" value="${ADD_BALANCE_DEFAULT}" min="100" step="100"></div>
+  <div class="modal-actions"><button class="btn primary big" id="reqSendBtn">Send Request</button></div>
+  <p id="reqMsg" class="modal-note"></p>`);
+  $('reqSendBtn').addEventListener('click', () => {
+    const amt = Math.max(100, parseInt(($('reqAmt') || {}).value, 10) || ADD_BALANCE_DEFAULT);
+    submitBalanceRequest(amt);
+    const m = $('reqMsg');
+    if (m) m.textContent = 'Request sent. Admin will add coins.';
+  });
+}
+$('addBalanceBtn').addEventListener('click', openAddBalance);
 document.querySelectorAll('[data-close]').forEach((b) =>
   b.addEventListener('click', () => { $(b.dataset.close).hidden = true; }));
 $('modalClose').addEventListener('click', closeModal);
@@ -487,7 +516,7 @@ $('searchInput').addEventListener('input', (e) => {
 // ---- UI play-through (?selftest=1, phase 2) ---------------------------------
 // Drives every game through the REAL modal buttons (DOM clicks), the way a
 // player would: open the game, pick, play, and confirm a result renders and
-// the demo balance moves consistently with that result. This catches UI
+// the balance moves consistently with that result. This catches UI
 // wiring bugs the pure-logic checks cannot (wrong button id, missing handler).
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function clickEl(sel) {
@@ -545,10 +574,17 @@ async function selfTest() {
   const lines = [];
   const ok = (name, cond) => lines.push((cond ? 'PASS' : 'FAIL') + ' ' + name);
   try {
-    // balance starts at 1500 (fresh key per path; reset first for determinism)
+    // balance starts at 0 (fresh key per path; reset first for determinism)
+    setBalance(0);
+    ok('balance starts 0', balance === 0);
+    // Add Balance is a REQUEST only: it records the request, never credits balance
+    submitBalanceRequest(1500);
+    let reqs = [];
+    try { reqs = JSON.parse(localStorage.getItem(REQ_KEY) || '[]'); } catch {}
+    ok('Add Balance request recorded, balance still 0', reqs.length >= 1 && reqs[reqs.length - 1].amount === 1500 && balance === 0);
+    // fund play for the remaining checks (test scaffolding only, not a top-up)
     setBalance(1500);
-    ok('balance starts 1500', balance === 1500);
-    // sports table renders (demo or live)
+    // sports table renders (fallback or live)
     ok('sports rows rendered', document.querySelectorAll('#gamesBody tr').length >= 4);
     ok('casino tiles = ' + SITE.games.length, document.querySelectorAll('.casino-tile').length === SITE.games.length);
     // sports bet: place + cancel = full refund
@@ -579,7 +615,8 @@ async function selfTest() {
       ok('game ' + g + ' resolves + balance exact', played && exact);
       setBalance(1500); // reset between games for determinism
     }
-    ok('balance resettable to 1500', balance === 1500);
+    setBalance(0);
+    ok('balance resettable to 0', balance === 0);
     // Phase 2: drive every game through the real UI (DOM clicks).
     const uiLines = await uiPlaythrough();
     lines.push(...uiLines);
@@ -596,7 +633,7 @@ async function selfTest() {
 
 // ---- init -------------------------------------------------------------------
 function init() {
-  document.title = SITE.name + ' — Free-Play Sports & Casino Demo';
+  document.title = SITE.name + ' — Free-Play Sports & Casino';
   const logo = $('siteLogo');
   if (logo) {
     const words = SITE.name.split(' ');
