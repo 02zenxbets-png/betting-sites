@@ -3169,10 +3169,10 @@ const GAMES_CAT_5 = {
           const isWinner = (i + 1) === winner;
           let step = isWinner ? 4 + rand(5) : 1 + rand(6);
           progress[i] = Math.min(100, progress[i] + step);
-          if (!isWinner && progress[i] > 95 && progress[winner] < 100) progress[i] = 95; // winner must finish first
+          if (!isWinner && progress[i] > 95 && progress[winner - 1] < 100) progress[i] = 95; // winner must finish first
           if (bars[i]) bars[i].style.width = progress[i] + '%';
         }
-        if (progress[winner] >= 100) {
+        if (progress[winner - 1] >= 100) { // winner is 1-based; progress is 0-based
           clearInterval(cat5_raceTimer); cat5_raceTimer = null;
           const names = ['Thunder', 'Lightning', 'Storm', 'Blaze', 'Comet', 'Shadow'];
           const r = cat5_raceResolve(pick, winner);
@@ -3201,7 +3201,9 @@ const GAMES_CAT_5 = {
       if (pick) pick.click();
       const btn = $('playBtn');
       if (btn) btn.click();
-      await sleep(3500); // race runs ~2s; allow margin
+      // Race runs ~2s but can take longer under load; poll for the result
+      // instead of a fixed wait (fixed 3500ms made the self-test flaky).
+      for (let i = 0; i < 100 && !(($('gameResult') || {}).textContent || '').trim(); i++) await sleep(100);
       return ($('gameResult') || {}).textContent || '';
     },
   },
