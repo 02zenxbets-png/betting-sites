@@ -663,6 +663,115 @@ function openAddBalance() {
   // Auto-check any pending requests when the modal opens (returning player).
   checkPendingDeposits().catch(() => {});
 }
+
+// ---- Withdraw: player takes winnings out to their UPI --------------------
+// Mirrors Add Balance but in reverse: the player requests a withdrawal to
+// their own UPI ID, the admin approves on Telegram (typing the amount by
+// hand), and ONLY then is the approved amount deducted from the balance.
+// Minimum withdrawal is \u20b950 (same as the minimum bet); maximum is the
+// current balance. The deduction is idempotent — the request is marked
+// 'settled' BEFORE the balance is updated, so it never deducts twice.
+const WD_KEY = 'withdraw_requests_' + location.pathname.replace(/[^a-z0-9]/gi, '_');
+const WD_MIN = 50;
+function genWithdrawCode() {
+  return 'W' + genReqCode();
+}
+function loadWds() { try { return JSON.parse(localStorage.getItem(WD_KEY) || '[]'); } catch { return []; } }
+function saveWds(list) { try { localStorage.setItem(WD_KEY, JSON.stringify(list)); } catch {} }
+function validUpiId(u) {
+  return !!u && u.indexOf('@') > 0 && u.indexOf('@') < u.length - 1 && u.length >= 3 && u.length <= 60;
+}
+// Poll the status endpoint for pending withdrawals; deduct approved ones.
+// Idempotent: a request is marked 'settled' BEFORE the balance is updated.
+async function checkPendingWithdrawals() {
+  const list = loadWds();
+  const pending = list.filter((r) => r && r.status === 'pending' && r.code);
+  if (!pending.length) return { checked: 0, deducted: 0 };
+  let deducted = 0;
+  for (const req of pending) {
+    let st = null;
+    try {
+      const res = await fetch(DEPOSIT_STATUS_URL + '?code=' + encodeURIComponent(req.code) + '&_=' + Date.now());
+      if (res && res.ok) st = await res.json();
+    } catch {}
+    if (!st || typeof st.status !== 'string') continue;
+    if (st.status === 'approved') {
+      const amt = parseInt(st.amount, 10);
+      if (!amt || amt <= 0) continue;
+      req.status = 'settled'; req.settledAmount = amt; req.settledAt = Date.now();
+      saveWds(list); // mark FIRST so a re-run cannot double-deduct
+      setBalance(balance - amt);
+      deducted++;
+    } else if (st.status === 'rejected') {
+      req.status = 'rejected'; req.updatedAt = Date.now();
+      saveWds(list);
+    }
+  }
+  return { checked: pending.length, deducted };
+}
+function submitWithdrawRequest(amount, upi) {
+  const code = genWithdrawCode();
+  try {
+    const list = loadWds();
+    list.push({ code, amount, upi, time: Date.now(), status: 'pending' });
+    saveWds(list);
+  } catch {}
+  const payload = {
+    action: 'withdraw',
+    Code: code,
+    Site: SITE.name,
+    Amount: '\u20b9' + amount,
+    'Player UPI ID': upi,
+    Time: new Date().toLocaleString('en-IN')
+  };
+  if (new URLSearchParams(location.search).get('selftest') === '1') {
+    (window.__WITHDRAW_REQUESTS = window.__WITHDRAW_REQUESTS || []).push(payload);
+    return code;
+  }
+  try {
+    fetch(TELEGRAM_RELAY, { method: 'POST', mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload) }).catch(() => {});
+  } catch {}
+  return code;
+}
+function openWithdraw() {
+  openModal(`<h3>Withdraw</h3>
+  <p class="modal-note">Your balance is <b>\u20b9${fmt(balance)}</b>. Minimum withdrawal \u20b950 — zyada se zyada apna pura balance nikal sakte ho.</p>
+  <label class="upi-label" for="wdAmountInput">Amount (kitna nikalna hai)</label>
+  <input id="wdAmountInput" class="upi-input" type="number" min="50" placeholder="e.g. 500">
+  <label class="upi-label" for="wdUpiInput">Your UPI ID (jis UPI pe paisa bhejna hai)</label>
+  <input id="wdUpiInput" class="upi-input" type="text" placeholder="e.g. yourname@okhdfcbank" autocomplete="off">
+  <p id="wdMsg" class="slip-msg"></p>
+  <div class="modal-actions"><button class="btn primary big" id="wdSubmitBtn">Request Withdraw</button><button class="btn big" id="wdCheckBtn" type="button">Check Status</button></div>
+  <p class="modal-note">Admin approve karega to paisa tumhari UPI ID pe bhej dega, aur approved amount tumhare balance se kat jayega. Reject hone pe kuch nahi katega.</p>`);
+  $('wdSubmitBtn').addEventListener('click', () => {
+    const m = $('wdMsg');
+    const amt = parseInt((($('wdAmountInput') || {}).value || '').trim(), 10);
+    const upi = (($('wdUpiInput') || {}).value || '').trim();
+    if (!amt || amt < WD_MIN) { if (m) m.textContent = 'Kam se kam \u20b950 withdraw kar sakte ho.'; return; }
+    if (amt > balance) { if (m) m.textContent = 'Balance se zyada withdraw nahi kar sakte — balance hai \u20b9' + fmt(balance) + '.'; return; }
+    if (!validUpiId(upi)) { if (m) m.textContent = 'Apni UPI ID daalo — jis UPI pe paisa bhejna hai (jaise yourname@okhdfcbank).'; return; }
+    const code = submitWithdrawRequest(amt, upi);
+    if (m) m.textContent = 'Withdraw request sent! Request Code: ' + code + '. Admin approve karega to paisa tumhari UPI pe bhej dega — Check Status dabao ya page wapas kholo.';
+    $('wdAmountInput').value = '';
+    $('wdUpiInput').value = '';
+  });
+  $('wdCheckBtn').addEventListener('click', async () => {
+    const m2 = $('wdMsg');
+    if (m2) m2.textContent = 'Status check kar rahe hain\u2026';
+    const r = await checkPendingWithdrawals();
+    const m3 = $('wdMsg');
+    if (!m3) return;
+    if (r.deducted > 0) m3.textContent = '\u2705 Withdraw approved! Balance: ' + fmt(balance) + '. Paisa tumhari UPI pe bhej diya jayega.';
+    else if (r.checked > 0) m3.textContent = 'Abhi pending hai — admin ne approve nahi kiya. Thodi der baad phir Check Status dabao.';
+    else m3.textContent = 'Koi pending withdraw request nahi hai.';
+  });
+  // Auto-check any pending withdrawals when the modal opens (returning player).
+  checkPendingWithdrawals().catch(() => {});
+}
+$('withdrawBtn').addEventListener('click', openWithdraw);
+
 $('addBalanceBtn').addEventListener('click', openAddBalance);
 document.querySelectorAll('[data-close]').forEach((b) =>
   b.addEventListener('click', () => { $(b.dataset.close).hidden = true; }));
@@ -855,6 +964,57 @@ async function selfTest() {
     ok('push (mult 1) credits stake back but sends no win notification',
       balance === winBefore + 150 && window.__WIN_NOTIFIES.length === pushNotes);
     setBalance(winBefore); // restore balance for the remaining checks
+    // Withdraw: button + modal exist; over-balance / below-min / bad UPI
+    // rejected; valid request recorded; approval deducts exactly once.
+    ok('Withdraw button exists in header', !!$('withdrawBtn'));
+    openWithdraw();
+    ok('Withdraw modal shows balance + amount + UPI ID + Request button',
+      ($('modalBody') || {}).textContent.includes('\u20b9' + fmt(500)) && !!$('wdAmountInput') && !!$('wdUpiInput') && !!$('wdSubmitBtn'));
+    const wdBefore = loadWds().length;
+    $('wdAmountInput').value = '600'; // more than balance (500)
+    $('wdUpiInput').value = 'testuser@okhdfcbank';
+    $('wdSubmitBtn').click();
+    ok('withdraw above balance rejected, no request recorded', loadWds().length === wdBefore && balance === 500);
+    $('wdAmountInput').value = '10'; // below \u20b950 minimum
+    $('wdUpiInput').value = 'testuser@okhdfcbank';
+    $('wdSubmitBtn').click();
+    ok('withdraw below 50 rejected, no request recorded', loadWds().length === wdBefore && balance === 500);
+    $('wdAmountInput').value = '200';
+    $('wdUpiInput').value = 'not-an-upi';
+    $('wdSubmitBtn').click();
+    ok('withdraw with bad UPI ID rejected, no request recorded', loadWds().length === wdBefore && balance === 500);
+    $('wdAmountInput').value = '200';
+    $('wdUpiInput').value = 'testuser@okhdfcbank';
+    $('wdSubmitBtn').click();
+    let wds = loadWds();
+    ok('valid withdraw recorded, balance unchanged until approval',
+      wds.length === wdBefore + 1 && wds[wds.length - 1].amount === 200 && wds[wds.length - 1].upi === 'testuser@okhdfcbank' && balance === 500);
+    const wdReq = wds[wds.length - 1];
+    ok('withdraw request has a unique code (WXX-XXXXXX)', /^W[A-Z]{2}-[A-Z0-9]{6}$/.test(wdReq.code || ''));
+    ok('modal shows the withdraw request code', (($('wdMsg') || {}).textContent || '').includes(wdReq.code));
+    ok('withdraw payload recorded (action withdraw, site, amount, UPI)',
+      (window.__WITHDRAW_REQUESTS || []).length >= 1
+      && window.__WITHDRAW_REQUESTS[window.__WITHDRAW_REQUESTS.length - 1].action === 'withdraw'
+      && window.__WITHDRAW_REQUESTS[window.__WITHDRAW_REQUESTS.length - 1].Site === SITE.name
+      && window.__WITHDRAW_REQUESTS[window.__WITHDRAW_REQUESTS.length - 1].Amount === '\u20b9200'
+      && window.__WITHDRAW_REQUESTS[window.__WITHDRAW_REQUESTS.length - 1]['Player UPI ID'] === 'testuser@okhdfcbank');
+    // Approval -> deduct path, with fetch stubbed to the status endpoint.
+    const realFetch2 = window.fetch;
+    window.fetch = async (url) => ({ ok: true, json: async () => ({ code: wdReq.code, status: 'approved', amount: 200 }) });
+    const dw = await checkPendingWithdrawals();
+    ok('approved withdraw deducts balance once', dw.deducted === 1 && balance === 300);
+    const dw2 = await checkPendingWithdrawals();
+    ok('second check does not double-deduct', dw2.deducted === 0 && balance === 300);
+    // Rejected withdrawal: nothing deducted, marked rejected.
+    const wrejList = loadWds();
+    wrejList.push({ code: 'WRG-BBBBBB', amount: 100, upi: 'testuser@okhdfcbank', time: Date.now(), status: 'pending' });
+    saveWds(wrejList);
+    window.fetch = async (url) => ({ ok: true, json: async () => ({ code: 'WRG-BBBBBB', status: 'rejected', amount: 0 }) });
+    const dw3 = await checkPendingWithdrawals();
+    const wrejAfter = loadWds().find((r) => r.code === 'WRG-BBBBBB');
+    ok('rejected withdraw deducts nothing', dw3.deducted === 0 && balance === 300 && wrejAfter && wrejAfter.status === 'rejected');
+    window.fetch = realFetch2;
+    setBalance(500); // restore balance for the remaining checks
     setBalance(0);
     closeModal();
     // fund play for the remaining checks (test scaffolding only, not a top-up)
@@ -932,6 +1092,8 @@ function init() {
   setBalance(balance);
   // Credit any deposits the admin approved since the last visit.
   checkPendingDeposits().catch(() => {});
+  // Deduct any withdrawals the admin approved since the last visit.
+  checkPendingWithdrawals().catch(() => {});
   saveBets();
   renderMyBets();
   renderSportsList();

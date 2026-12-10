@@ -152,6 +152,7 @@ button.odd:hover{background:var(--odd-hover);border-color:var(--accent-dark)}
 .slots-reels span{width:64px;height:64px;display:flex;align-items:center;justify-content:center;background:var(--panel2);border:2px solid var(--accent);border-radius:8px;font-size:36px}
 
 .add-balance-btn{background:var(--accent);color:var(--accent-text);font-weight:700;border:0;border-radius:8px;padding:6px 12px;cursor:pointer}
+.withdraw-btn{background:#fff;color:var(--accent);font-weight:700;border:1px solid var(--accent);border-radius:8px;padding:6px 12px;cursor:pointer}
 
 /* add balance — UPI */
 .upi-box{margin:12px 0;padding:14px;background:#f7f8fa;border:1px solid var(--line);border-radius:12px;text-align:center}
