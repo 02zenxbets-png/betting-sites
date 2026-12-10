@@ -15,6 +15,11 @@
 // admin taps Approve, types the amount by hand, and the sheet records the
 // approval. The player's site polls the status endpoint (Vercel
 // api/deposit-status, which reads this script's doGet) and credits the balance.
+// Withdrawal requests (action "withdraw") work the same way in reverse: the
+// player asks for winnings to be paid out to their UPI ID, the admin approves
+// (typing the amount by hand), and the player's site deducts the approved
+// amount from the balance only after approval. Withdrawals are stored in the
+// same sheet with type "withdraw" so the status endpoint answers them too.
 //
 // TOKENS: never hardcode a token in this file. Put each bot token in
 // Script Properties (Project Settings > Script Properties):
@@ -98,12 +103,13 @@ function answerCb(token, cbId, text) {
 
 // ---------- Sheet (the shared store) ----------
 // Columns: code | site | siteKey | amountRequested | txnId | time | status |
-//          creditAmount | adminChat | messageId | updatedAt | amountPaid | payerUpi
-// (amountPaid / payerUpi are appended at the end so the status/credit/message
-// column indexes used by setStatus() do not move.)
+//          creditAmount | adminChat | messageId | updatedAt | amountPaid | payerUpi | type
+// (amountPaid / payerUpi / type are appended at the end so the status/credit/
+// message column indexes used by setStatus() do not move. type is "deposit"
+// or "withdraw".)
 var HEADERS = ["code", "site", "siteKey", "amountRequested", "txnId", "time",
                "status", "creditAmount", "adminChat", "messageId", "updatedAt",
-               "amountPaid", "payerUpi"];
+               "amountPaid", "payerUpi", "type"];
 function getSheet() {
   var id = prop("SHEET_ID", "");
   var ss = null;
@@ -139,7 +145,17 @@ function storeRequest(d) {
   if (row > 0) return rowToObj(sheet, row); // already stored (retry) — keep the first
   sheet.appendRow([d.Code, d.Site, SITE_KEY_BY_NAME[d.Site] || "", d.Amount || "",
     d["Transaction ID"] || "", d.Time || now, "pending", "", "", "", now,
-    d["Amount Paid"] || "", d["Player UPI ID"] || ""]);
+    d["Amount Paid"] || "", d["Player UPI ID"] || "", "deposit"]);
+  return { code: d.Code, status: "pending" };
+}
+function storeWithdraw(d) {
+  var sheet = getSheet();
+  var row = findRow(sheet, d.Code);
+  var now = new Date().toISOString();
+  if (row > 0) return rowToObj(sheet, row); // already stored (retry) — keep the first
+  sheet.appendRow([d.Code, d.Site, SITE_KEY_BY_NAME[d.Site] || "", d.Amount || "",
+    "", d.Time || now, "pending", "", "", "", now,
+    "", d["Player UPI ID"] || "", "withdraw"]);
   return { code: d.Code, status: "pending" };
 }
 function setStatus(code, status, creditAmount, messageId) {
@@ -162,7 +178,8 @@ function getStatus(code) {
     code: o.code,
     status: o.status,
     amount: o.status === "approved" ? (parseInt(o.creditAmount, 10) || 0) : 0,
-    amountRequested: o.amountRequested
+    amountRequested: o.amountRequested,
+    type: o.type || "deposit"
   };
 }
 
@@ -183,8 +200,10 @@ function handleBettingCallback(token, cb, key) {
   }
   if (action === "reject") {
     setStatus(code, "rejected", null, cb.message.message_id);
-    editMsg(token, chatId, cb.message.message_id,
-      "❌ Rejected — " + code + " (" + (cur.amountRequested || "") + "). Coins nahi diye.");
+    var rejText = cur.type === "withdraw"
+      ? "❌ Rejected — " + code + " (" + (cur.amountRequested || "") + "). Payout nahi hoga."
+      : "❌ Rejected — " + code + " (" + (cur.amountRequested || "") + "). Coins nahi diye.";
+    editMsg(token, chatId, cb.message.message_id, rejText);
     answerCb(token, cb.id, "Rejected.");
     return;
   }
@@ -194,8 +213,10 @@ function handleBettingCallback(token, cb, key) {
     PropertiesService.getScriptProperties()
       .setProperty("AWAITING_" + chatId, code + "|" + cb.message.message_id);
     answerCb(token, cb.id, "Amount type karo.");
-    editMsg(token, chatId, cb.message.message_id,
-      "⏳ " + code + " — kitne coins add karne hain?\nAmount type karo (sirf number, jaise 500).");
+    var askText = cur.type === "withdraw"
+      ? "⏳ " + code + " — kitna payout karna hai?\nAmount type karo (sirf number, jaise 500)."
+      : "⏳ " + code + " — kitne coins add karne hain?\nAmount type karo (sirf number, jaise 500).";
+    editMsg(token, chatId, cb.message.message_id, askText);
     return;
   }
   answerCb(token, cb.id, "");
@@ -226,9 +247,15 @@ function handleBettingMessage(token, msg, key) {
     var done = setStatus(code, "approved", amt, messageId);
     PropertiesService.getScriptProperties().deleteProperty("AWAITING_" + chatId);
     if (done) {
-      editMsg(token, chatId, messageId,
-        "✅ Approved — " + code + ": " + amt + " coins.\nPlayer ke site pe balance update ho jayega.");
-      sendMsg(token, chatId, "✅ " + amt + " coins approved for " + code + ".");
+      if (done.type === "withdraw") {
+        editMsg(token, chatId, messageId,
+          "✅ Withdrawal approved — " + code + ": ₹" + amt + ".\nPlayer ko UPI pe ₹" + amt + " bhej do — site pe balance kat jayega.");
+        sendMsg(token, chatId, "✅ ₹" + amt + " withdrawal approved for " + code + " — UPI pe bhej do.");
+      } else {
+        editMsg(token, chatId, messageId,
+          "✅ Approved — " + code + ": " + amt + " coins.\nPlayer ke site pe balance update ho jayega.");
+        sendMsg(token, chatId, "✅ " + amt + " coins approved for " + code + ".");
+      }
     } else {
       sendMsg(token, chatId, "Request " + code + " nahi mili — dobara try karo.");
     }
@@ -270,6 +297,39 @@ function doPost(e) {
     if (wtoken) sendMsg(wtoken, ADMIN_CHAT_ID, wmsg);
     else tg(legacyToken(), "sendMessage", { chat_id: LEGACY_CHAT_ID, text: wmsg + "\n\n(Bot token not set for this site.)" });
     return jsonOut({ ok: true });
+  }
+
+  // 2c) Withdrawal request from a betting site (action "withdraw") — the
+  // player wants winnings paid out to their UPI ID. Stored in the same
+  // sheet with type "withdraw"; the admin approves (typing the amount by
+  // hand) and the player's site deducts the approved amount from the
+  // balance only after approval. The status endpoint (doGet) answers
+  // withdrawal codes too, since it looks rows up by code.
+  if (data.action === "withdraw" && data.Code && data.Site) {
+    var wdKey = SITE_KEY_BY_NAME[data.Site] || "";
+    storeWithdraw(data);
+    var wdToken = wdKey ? tokenFor(wdKey) : "";
+    var wdKb = { inline_keyboard: [[
+      { text: "✅ Approve", callback_data: "approve:" + data.Code },
+      { text: "❌ Reject", callback_data: "reject:" + data.Code }
+    ]] };
+    var wdMsgText = "💸 WITHDRAWAL — " + data.Site + "\n" +
+      "Request Code: " + data.Code + "\n" +
+      "Amount: " + (data.Amount || "") + "\n" +
+      "Player UPI ID: " + (data["Player UPI ID"] || "") + "\n" +
+      "Time: " + (data.Time || "") + "\n\n" +
+      "Approve dabao, phir amount type karo — player ko UPI pe payout karna hai. Balance site pe tabhi katega jab approve hoga.";
+    if (wdToken) {
+      var wdSent = sendMsg(wdToken, ADMIN_CHAT_ID, wdMsgText, wdKb);
+      if (wdSent && wdSent.result && wdSent.result.message_id) {
+        setStatus(data.Code, "pending", null, wdSent.result.message_id);
+      }
+    } else {
+      // Site unknown or bot token not set yet — do not lose the request:
+      // fall back to the legacy bot's admin chat as a plain alert.
+      tg(legacyToken(), "sendMessage", { chat_id: LEGACY_CHAT_ID, text: wdMsgText + "\n\n(Bot token not set for this site — approve manually.)" });
+    }
+    return jsonOut({ ok: true, code: data.Code });
   }
 
   // 2) Telegram update for the legacy Live Games bot (no _bot) — unchanged.
